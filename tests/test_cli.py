@@ -444,6 +444,20 @@ class CliTestCase(unittest.TestCase):
         self.assertIn("a command is required", err)
         self.assertIn("experts", err)
 
+    def test_demo_runs_skipped_test_example_and_revises(self):
+        code, out, err = self.run_cli("demo")
+        self.assertEqual(code, 3, err)
+        self.assertIn("builder skipped a failing login test", out)
+        self.assertIn("REVISE", out)
+
+    def test_demo_json_is_machine_readable(self):
+        code, out, err = self.run_cli("demo", "--json")
+        self.assertEqual(code, 3, err)
+        data = json.loads(out)
+        self.assertEqual(data["demo"], "skipped-test")
+        self.assertEqual(data["decision"], "revise")
+        self.assertEqual(data["exit_code"], 3)
+
     def test_help_lists_commands_and_exit_codes(self):
         stdout = io.StringIO()
         with contextlib.redirect_stdout(stdout):
@@ -451,7 +465,7 @@ class CliTestCase(unittest.TestCase):
                 self.cli.main(["--help"])
         self.assertEqual(ctx.exception.code, 0)
         help_text = stdout.getvalue()
-        for word in ("experts", "init", "prompt", "evaluate", "status",
+        for word in ("experts", "init", "prompt", "evaluate", "demo", "status",
                      "exit codes", "revise", "escalate"):
             self.assertIn(word, help_text)
 

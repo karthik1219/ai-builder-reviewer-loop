@@ -81,6 +81,16 @@ List the 20 expert roles:
 ai-builder-reviewer-loop experts
 ```
 
+Run the built-in demo. A builder skips a failing login test instead of
+fixing it, and the reviewer sends the work back:
+
+```bash
+ai-builder-reviewer-loop demo
+```
+
+The demo returns a `revise` decision and exit code **3**. That is the loop
+working as intended.
+
 Create a task packet for a testing task:
 
 ```bash
@@ -331,6 +341,7 @@ problem.
 ```bash
 python -m pip install -e .
 ai-builder-reviewer-loop experts
+ai-builder-reviewer-loop demo
 ai-builder-reviewer-loop init "Fix the failing login test" --title "Fix login test" --type testing --output packet.json
 ai-builder-reviewer-loop prompt packet.json --role builder
 ai-builder-reviewer-loop prompt packet.json --role reviewer --diff-file examples/skipped-test.diff --test-output-file examples/failing-test-output.txt

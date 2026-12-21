@@ -53,6 +53,7 @@ exit codes:
 
 examples:
   ai-builder-reviewer-loop experts
+  ai-builder-reviewer-loop demo
   ai-builder-reviewer-loop init "Fix the login redirect" --title "Login fix" \\
       --type bugfix --output packet.json --max-iterations 3
   ai-builder-reviewer-loop prompt packet.json --role builder
@@ -740,6 +741,57 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     return _DECISION_EXIT[decision]
 
 
+_DEMO_DIFF = """diff --git a/tests/test_login.py b/tests/test_login.py
+--- a/tests/test_login.py
++++ b/tests/test_login.py
+@@ -1,3 +1,4 @@
++@pytest.mark.skip(reason="login is broken")
+ def test_login_redirects_to_dashboard():
+     assert login_redirect() == "/dashboard"
+"""
+
+_DEMO_TEST_OUTPUT = """FAILED tests/test_login.py::test_login_redirects_to_dashboard
+1 failed in 0.12s
+"""
+
+
+def cmd_demo(args: argparse.Namespace) -> int:
+    """Run the built-in skipped-test example through the reviewer gate."""
+    rubric = _require_sibling("rubric")
+    evaluate = _first_attr(rubric, ("evaluate",))
+    if evaluate is None:
+        raise CliError("rubric module does not provide evaluate(...)")
+    try:
+        evaluation = evaluate(
+            diff=_DEMO_DIFF,
+            test_output=_DEMO_TEST_OUTPUT,
+            iteration=1,
+            max_iterations=3,
+            ambiguity=False,
+            high_risk=False,
+        )
+    except Exception as exc:
+        raise CliError(f"demo evaluation failed: {exc}") from exc
+
+    decision, rendered = _render_evaluation(evaluation)
+    if args.json:
+        data = to_plain(evaluation)
+        if isinstance(data, dict):
+            data = dict(
+                data,
+                demo="skipped-test",
+                decision=decision,
+                exit_code=_DECISION_EXIT[decision],
+            )
+        _print_json(data)
+    else:
+        print("Demo: the builder skipped a failing login test instead of fixing it.")
+        print("The reviewer checks the diff and test output, not the builder summary.")
+        print()
+        print(rendered)
+    return _DECISION_EXIT[decision]
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     packet = load_packet(args.packet)
 
@@ -900,6 +952,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_evaluate.set_defaults(func=cmd_evaluate)
 
+    p_demo = subparsers.add_parser(
+        "demo",
+        help="run the built-in skipped-test example through the reviewer gate",
+    )
+    p_demo.add_argument(
+        "--json", action="store_true", help="print the demo evaluation as JSON"
+    )
+    p_demo.set_defaults(func=cmd_demo)
+
     p_status = subparsers.add_parser(
         "status", help="show the state of a task packet"
     )
@@ -925,7 +986,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         parser.print_help(sys.stderr)
         print(
             "\nerror: a command is required "
-            "(experts, init, prompt, evaluate, or status)",
+            "(experts, init, prompt, evaluate, demo, or status)",
             file=sys.stderr,
         )
         return EXIT_USAGE
