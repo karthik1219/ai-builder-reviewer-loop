@@ -1,0 +1,73 @@
+name: Feature request
+description: Suggest a new feature or behavior change for ai-builder-reviewer-loop
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion. Please describe the problem first, then the
+        change you have in mind. Scope is agreed here before code is written,
+        so a maintainer may ask questions or suggest a smaller version.
+        Do not include secrets, credentials, tokens, or private data.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem are you trying to solve? Who runs into it, and when?
+    validations:
+      required: true
+  - type: textarea
+    id: proposed-change
+    attributes:
+      label: Proposed change
+      description: What should the tool do differently? Include example commands or output if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches you considered, and why they fall short.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the tool does this touch?
+      options:
+        - Expert registry / roles
+        - Builder or reviewer prompts
+        - Rubric / evaluation decisions
+        - Test-integrity checks
+        - Loop, iteration cap, or escalation
+        - Storage / task packets
+        - Reports
+        - CLI
+        - Documentation
+        - CI / repository setup
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: >-
+        How would we know this is done? List observable outcomes, including
+        how it should be tested. A change is not done without test evidence.
+      placeholder: |
+        - Running ... produces ...
+        - A test covers ...
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I understand this needs maintainer agreement on scope before implementation, and human review before any merge.
+          required: true

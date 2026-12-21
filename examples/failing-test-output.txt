@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+collected 3 items
+
+tests/test_checkout.py ..F                                               [100%]
+
+=================================== FAILURES ===================================
+__________________________ test_total_includes_tax ___________________________
+
+    def test_total_includes_tax():
+>       assert total_with_tax(100) == 108
+E       assert 100 == 108
+
+tests/test_checkout.py:9: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_checkout.py::test_total_includes_tax - assert 100 == 108
+========================= 1 failed, 2 passed in 0.04s ==========================

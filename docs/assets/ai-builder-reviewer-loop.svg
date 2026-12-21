@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+  <title id="title">ai-builder-reviewer-loop: builder and reviewer loop with human escalation</title>
+  <desc id="desc">Diagram showing a human lead assigning a task to a builder. A reviewer panel of 20 expert roles checks the work and its evidence. The result is pass, revise with critique returned to the builder, or escalate to the human lead for a decision.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .title { font: 700 46px system-ui, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 22px system-ui, sans-serif; fill: #475569; }
+      .box-title { font: 700 26px system-ui, sans-serif; fill: #0f172a; }
+      .box-text { font: 400 17px system-ui, sans-serif; fill: #475569; }
+      .outcome { font: 700 22px system-ui, sans-serif; fill: #0f172a; }
+      .outcome-text { font: 400 15px system-ui, sans-serif; fill: #475569; }
+      .label { font: 400 16px system-ui, sans-serif; fill: #475569; }
+      .footer { font: 400 18px system-ui, sans-serif; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="640" fill="#f8fafc"/>
+  <rect x="0" y="0" width="1280" height="8" fill="#2563eb"/>
+
+  <text x="64" y="86" class="title">ai-builder-reviewer-loop</text>
+  <text x="64" y="124" class="subtitle">One builder. A separate reviewer panel. A human decides what matters.</text>
+
+  <!-- Main flow -->
+  <g>
+    <rect x="64" y="210" width="220" height="150" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="174" y="262" text-anchor="middle" class="box-title">Human lead</text>
+    <text x="174" y="296" text-anchor="middle" class="box-text">Sets the task</text>
+    <text x="174" y="320" text-anchor="middle" class="box-text">and constraints</text>
+  </g>
+
+  <line x1="284" y1="285" x2="348" y2="285" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="356" y="210" width="220" height="150" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text x="466" y="262" text-anchor="middle" class="box-title">Builder</text>
+    <text x="466" y="296" text-anchor="middle" class="box-text">Writes the change</text>
+    <text x="466" y="320" text-anchor="middle" class="box-text">and shows evidence</text>
+  </g>
+
+  <line x1="576" y1="285" x2="640" y2="285" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="648" y="210" width="270" height="150" rx="16" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="783" y="254" text-anchor="middle" class="box-title">Reviewer panel</text>
+    <text x="783" y="284" text-anchor="middle" class="box-text">20 expert roles, selected</text>
+    <text x="783" y="308" text-anchor="middle" class="box-text">by task type. Checks the diff,</text>
+    <text x="783" y="332" text-anchor="middle" class="box-text">tests, and shortcuts.</text>
+  </g>
+
+  <line x1="918" y1="285" x2="982" y2="285" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- Outcomes -->
+  <g>
+    <rect x="990" y="168" width="226" height="72" rx="14" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+    <text x="1014" y="198" class="outcome">Pass</text>
+    <text x="1014" y="222" class="outcome-text">Ready for human approval</text>
+
+    <rect x="990" y="256" width="226" height="72" rx="14" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="1014" y="286" class="outcome">Revise</text>
+    <text x="1014" y="310" class="outcome-text">Critique goes back to fix</text>
+
+    <rect x="990" y="344" width="226" height="72" rx="14" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+    <text x="1014" y="374" class="outcome">Escalate</text>
+    <text x="1014" y="398" class="outcome-text">A human decision is needed</text>
+  </g>
+
+  <!-- Revise loop back to the builder -->
+  <path d="M 1103 416 L 1103 488 L 466 488 L 466 368" fill="none" stroke="#b45309" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arrow)"/>
+  <text x="784" y="518" text-anchor="middle" class="label">Rejected work returns with critique — it does not get rubber-stamped.</text>
+
+  <text x="64" y="588" class="footer">The tool prepares evidence. It does not merge, publish, or approve its own work.</text>
+</svg>

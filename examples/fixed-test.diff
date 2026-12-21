@@ -1,0 +1,14 @@
+diff --git a/checkout.py b/checkout.py
+--- a/checkout.py
++++ b/checkout.py
+@@ -1,9 +1,9 @@
+ TAX_RATE = 0.08
+ 
+ 
+ def subtotal(prices):
+     return sum(prices)
+ 
+ 
+ def total_with_tax(amount):
+-    return amount
++    return round(amount * (1 + TAX_RATE), 2)
