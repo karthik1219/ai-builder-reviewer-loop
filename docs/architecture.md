@@ -205,9 +205,8 @@ behind an existing boundary so the core loop does not change:
   findings with evidence and keep the three-decision contract.
 - **More integrity patterns** in `integrity.py`, each with a test diff that
   triggers it and one that does not.
-- **Additional expert roles** would change the registry size, which is
-  currently fixed at exactly 20 and covered by a test; that is a deliberate
-  product decision, not a casual edit.
+- **Additional expert roles** would change the registry size; that is a
+  deliberate product decision, not a casual edit.
 - **Report formats** in `report.py`, keeping the plain-text and accessible
   HTML outputs working.
 - **Automation around the CLI** (for example in CI) using the documented
