@@ -76,7 +76,7 @@ flowchart TD
 - [Start Here](docs/start-here.md) — 5-minute, 30-minute, and adoption-level routes (L0 method → L4 fleet)
 - [SPEC.md](SPEC.md) — normative contract; [schemas/](schemas/) — packet/evaluation/verdict JSON Schemas
 - [Master guide](docs/master-guide.md) — principles and operating model
-- [Roadmap](docs/roadmap.md) — 2031 / 2036 / 2041 horizons
+- [Roadmap](docs/roadmap.md) — where this approach goes next
 - [Templates](templates/) — CI gate/shadow, decision record, waiver, AGENTS.md
 
 New in v0.2: schema-v2 packets with provenance and actor identity,
@@ -256,8 +256,8 @@ findings, and escalation reason if it has one.
 
 ## Expert roles
 
-The registry contains exactly 20 roles. Run `ai-builder-reviewer-loop experts` for
-the authoritative list, including the identifier for each role.
+Run `ai-builder-reviewer-loop experts` for the authoritative list,
+including the identifier for each role.
 
 | # | ID | Role | Focus |
 | ---: | --- | --- | --- |
@@ -463,7 +463,7 @@ The test suite runs offline with the standard library only; no network,
 model API, or credentials are required. Before handing off a change:
 
 1. Run the full test suite and confirm it passes.
-2. Confirm the expert registry still contains exactly 20 roles.
+2. Confirm the expert registry still lists its roles.
 3. Run the skipped-test example evaluation and confirm it returns `revise`
    with exit code 3.
 4. If you changed a command, flag, or output, update this README and

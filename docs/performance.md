@@ -76,7 +76,7 @@ the builder and reviewer agents run:
   they read the same frozen diff. Cap parallel reviewers at what your
   model provider's rate limits and your budget allow — a small panel
   (for example 3–5 reviewers) usually covers the relevant expertise;
-  all 20 roles are a registry to select from, not a panel to run on
+  the roles are a registry to select from, not a panel to run on
   every task.
 - **Builders:** run one builder per task packet. Parallel builders on
   the same files create merge conflicts that cost more iterations than
