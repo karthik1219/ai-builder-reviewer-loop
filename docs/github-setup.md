@@ -14,7 +14,7 @@ These are proposals from the build plan, to confirm at creation time:
 - **Visibility:** public (confirm before creating)
 - **License:** MIT (confirm before creating; the `LICENSE` file must match)
 - **Description:**
-  > Builder–reviewer loop with 20 expert roles, test-integrity checks, and human escalation gates.
+  > Builder–reviewer loop with expert roles, test-integrity checks, and human escalation gates.
 - **Topics:**
   `ai-agents`, `code-review`, `developer-tools`, `python`, `qa`, `sdet`,
   `test-automation`, `claude-code`, `evaluator-optimizer`

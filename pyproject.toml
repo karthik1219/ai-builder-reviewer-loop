@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ai-builder-reviewer-loop"
 version = "0.2.0"
-description = "Builder-reviewer loop with 20 expert roles, test-integrity checks, and human escalation gates."
+description = "Builder-reviewer loop with expert roles, test-integrity checks, and human escalation gates."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

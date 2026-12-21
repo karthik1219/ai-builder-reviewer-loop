@@ -27,7 +27,7 @@ approval step at the end is complete.
 ## Tests
 
 - [ ] The full test suite passes offline on Python 3.10 or newer.
-- [ ] The expert registry contains exactly 20 experts.
+- [ ] The expert registry contains the expert roles.
 - [ ] The skipped-test regression example returns `revise` before the
       iteration cap and `escalate` at the cap or when risk or ambiguity
       requires a human decision.
