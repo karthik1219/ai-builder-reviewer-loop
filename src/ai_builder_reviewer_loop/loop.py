@@ -39,8 +39,9 @@ from uuid import uuid4
 
 from .experts import select_experts
 from .models import Evaluation, TaskPacket
+from .provenance import chain_entry, finding_fingerprint, utc_now
 
-__all__ = ["create_packet", "record_evaluation", "next_action"]
+__all__ = ["create_packet", "record_evaluation", "record_decision", "next_action"]
 
 _DECISIONS = ("pass", "revise", "escalate")
 # Decision -> canonical packet status (models.TASK_STATUSES).
@@ -112,6 +113,11 @@ def create_packet(
     max_iterations: int = 3,
     constraints: Iterable[str] | str | None = None,
     acceptance_criteria: Iterable[str] | str | None = None,
+    scope_paths: Iterable[str] | str | None = None,
+    protected_paths: Iterable[str] | str | None = None,
+    accountable_human: str = "",
+    builder_actor: str = "",
+    reviewer_actor: str = "",
 ) -> TaskPacket:
     """Create a pending task packet with builder/reviewer experts selected.
 
@@ -179,6 +185,13 @@ def create_packet(
         status="pending",
         history=[],
         escalation_reason="",
+        scope_paths=_clean_str_list(scope_paths, "scope_paths"),
+        protected_paths=_clean_str_list(protected_paths, "protected_paths"),
+        accountable_human=str(accountable_human or ""),
+        builder_actor=str(builder_actor or ""),
+        reviewer_actor=str(reviewer_actor or ""),
+        created_at=utc_now(),
+        updated_at=utc_now(),
     )
 
 
@@ -315,6 +328,33 @@ def record_evaluation(packet: TaskPacket, evaluation: Any) -> TaskPacket:
         if detail and detail not in escalation_reason:
             escalation_reason = f"{escalation_reason} {detail}"
 
+    # No-progress detection: the same finding fingerprint as the
+    # previous iteration means the builder did not fix it; escalate
+    # instead of burning the remaining iterations.
+    if final_decision == "revise" and packet.history:
+        previous_counts: dict[str, int] = {}
+        for past in packet.history:
+            for f in past.get("findings") or []:
+                if isinstance(f, Mapping):
+                    fp = finding_fingerprint(f)
+                    previous_counts[fp] = previous_counts.get(fp, 0) + 1
+        # Third occurrence of the same finding = no progress.
+        previous = {fp for fp, count in previous_counts.items() if count >= 2}
+        current_fps = {
+            finding_fingerprint(f)
+            for f in (entry.get("findings") or [])
+            if isinstance(f, Mapping)
+        }
+        repeated = previous & current_fps
+        if repeated:
+            final_decision = "escalate"
+            escalation_reason = (
+                "Repeated finding(s) with no progress between iterations "
+                f"({', '.join(sorted(repeated))}); escalating to the "
+                "human lead instead of looping again."
+            )
+            if summary and summary not in escalation_reason:
+                escalation_reason = f"{escalation_reason} {summary}"
     entry["decision"] = final_decision
     if final_decision != decision:
         entry["original_decision"] = decision
@@ -324,7 +364,13 @@ def record_evaluation(packet: TaskPacket, evaluation: Any) -> TaskPacket:
     entry.setdefault("findings", [])
     if final_decision == "escalate":
         entry["escalation_reason"] = escalation_reason
+    entry.setdefault("evaluated_at", utc_now())
+    prev_hash = ""
+    if packet.history:
+        prev_hash = str(packet.history[-1].get("entry_hash") or "")
+    chain_entry(entry, prev_hash)
     packet.history.append(entry)
+    packet.updated_at = utc_now()
 
     packet.status = _STATUS_FOR_DECISION[final_decision]
     if final_decision == "escalate":
@@ -337,6 +383,66 @@ def record_evaluation(packet: TaskPacket, evaluation: Any) -> TaskPacket:
         packet.iteration = current + 1
     else:  # pass, at or below the cap
         packet.escalation_reason = ""
+    return packet
+
+
+DECISION_KINDS = ("approve", "reject", "waive", "resume")
+
+
+def record_decision(
+    packet: TaskPacket,
+    kind: str,
+    *,
+    by: str,
+    reason: str = "",
+    scope: str = "",
+    expires_at: str = "",
+) -> TaskPacket:
+    """Record a human decision on a packet; the missing human half.
+
+    ``approve`` records merge/publish approval (a gate ``pass`` alone is
+    never approval). ``reject`` closes the task as failed. ``waive``
+    records an explicit, scoped waiver. ``resume`` reopens an escalated
+    packet for another builder iteration without resetting the cap
+    history. Every decision is append-only with decider and timestamp.
+    """
+    if not isinstance(packet, TaskPacket):
+        raise TypeError(f"packet must be a TaskPacket, got {type(packet).__name__}")
+    kind_text = str(kind or "").strip().lower()
+    if kind_text not in DECISION_KINDS:
+        raise ValueError(
+            f"decision kind must be one of {list(DECISION_KINDS)}, got {kind!r}"
+        )
+    decider = str(by or "").strip()
+    if not decider:
+        raise ValueError("a human decision needs a decider ('by')")
+    decision: dict[str, Any] = {
+        "kind": kind_text,
+        "by": decider,
+        "at": utc_now(),
+        "reason": str(reason or ""),
+        "packet_status": packet.status,
+        "history_head": (
+            str(packet.history[-1].get("entry_hash") or "") if packet.history else ""
+        ),
+    }
+    if scope:
+        decision["scope"] = str(scope)
+    if expires_at:
+        decision["expires_at"] = str(expires_at)
+    packet.decisions.append(decision)
+    if kind_text == "reject":
+        packet.status = "failed"
+    elif kind_text == "resume":
+        if packet.status not in ("escalated", "escalate"):
+            raise ValueError(
+                f"only an escalated packet can resume; status is {packet.status!r}"
+            )
+        packet.status = "revise"
+        packet.escalation_reason = ""
+        if packet.iteration >= packet.max_iterations:
+            packet.max_iterations = packet.iteration + 1
+    packet.updated_at = utc_now()
     return packet
 
 

@@ -519,6 +519,13 @@ def cmd_init(args: argparse.Namespace) -> int:
         "selected_experts": selected_ids,
         "experts": selected_ids,
         "expert_ids": selected_ids,
+        "constraints": list(getattr(args, "constraint", None) or []),
+        "acceptance_criteria": list(getattr(args, "criterion", None) or []),
+        "scope_paths": list(getattr(args, "scope", None) or []),
+        "protected_paths": list(getattr(args, "protected", None) or []),
+        "accountable_human": getattr(args, "accountable_human", "") or "",
+        "builder_actor": getattr(args, "builder_actor", "") or "",
+        "reviewer_actor": getattr(args, "reviewer_actor", "") or "",
     }
 
     packet: Any = None
@@ -682,6 +689,11 @@ def _looks_like_packet(value: Any) -> bool:
 
 
 def cmd_evaluate(args: argparse.Namespace) -> int:
+    if args.packet and (args.iteration is not None or args.max_iterations is not None):
+        raise CliError(
+            "the packet is authoritative for iteration limits; "
+            "--iteration/--max-iterations cannot override a packet"
+        )
     packet = load_packet(args.packet) if args.packet else None
     diff = _read_text_file(args.diff_file, "diff") if args.diff_file else ""
     test_output = (
@@ -709,18 +721,43 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     if iteration < 1 or max_iterations < 1:
         raise CliError("iteration and max iterations must be at least 1")
 
+    verdicts: list[Any] = []
+    for verdict_path in getattr(args, "reviewer_verdict", None) or []:
+        raw = _read_text_file(verdict_path, "reviewer verdict")
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise CliError(f"reviewer verdict {verdict_path} is not JSON: {exc}") from exc
+        verdicts.extend(parsed if isinstance(parsed, list) else [parsed])
+
+    builder_actor = getattr(args, "builder_actor", "") or str(
+        _get(packet, "builder_actor", default="") or ""
+    )
+    reviewer_actor = getattr(args, "reviewer_actor", "") or str(
+        _get(packet, "reviewer_actor", default="") or ""
+    )
     rubric = _require_sibling("rubric")
     evaluate = _first_attr(rubric, ("evaluate",))
     if evaluate is None:
         raise CliError("rubric module does not provide evaluate(...)")
     try:
-        evaluation = evaluate(
-            diff=diff,
-            test_output=test_output,
-            iteration=iteration,
-            max_iterations=max_iterations,
-            ambiguity=bool(args.ambiguity),
-            high_risk=bool(args.high_risk),
+        evaluation = _call_filtered(
+            evaluate,
+            {
+                "diff": diff,
+                "test_output": test_output,
+                "iteration": iteration,
+                "max_iterations": max_iterations,
+                "ambiguity": bool(args.ambiguity),
+                "high_risk": bool(args.high_risk),
+                "scope_paths": list(_get(packet, "scope_paths", default=[]) or []),
+                "protected_paths": list(
+                    _get(packet, "protected_paths", default=[]) or []
+                ),
+                "builder_actor": builder_actor,
+                "reviewer_actor": reviewer_actor,
+                "reviewer_verdicts": verdicts,
+            },
         )
     except Exception as exc:
         raise CliError(f"evaluation failed: {exc}") from exc
@@ -728,6 +765,28 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     decision, rendered = _render_evaluation(evaluation)
 
     if packet is not None and args.packet:
+        # Bind the recorded decision to the exact evidence judged.
+        plain = to_plain(evaluation)
+        if isinstance(plain, dict) and not isinstance(packet, dict):
+            try:
+                from .provenance import RUBRIC_VERSION, evidence_manifest
+
+                plain["evidence"] = evidence_manifest(
+                    diff,
+                    test_output,
+                    builder_actor=builder_actor,
+                    reviewer_actor=reviewer_actor,
+                    base_ref=getattr(args, "base_ref", "") or "",
+                    head_ref=getattr(args, "head_ref", "") or "",
+                    test_command=getattr(args, "test_command", "") or "",
+                    test_exit_code=getattr(args, "test_exit_code", None),
+                )
+                plain["rubric_version"] = RUBRIC_VERSION
+                if verdicts:
+                    plain["reviewer_verdicts"] = verdicts
+            except Exception:
+                pass
+            evaluation = plain
         updated = _record_evaluation(packet, evaluation, decision)
         save_packet(updated, args.packet)
 
@@ -821,6 +880,72 @@ def cmd_status(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_decide(args: argparse.Namespace) -> int:
+    packet = load_packet(args.packet)
+    loop = _require_sibling("loop")
+    recorder = _first_attr(loop, ("record_decision",))
+    if recorder is None:
+        raise CliError("loop module does not provide record_decision(...)")
+    try:
+        updated = recorder(
+            packet,
+            args.kind,
+            by=args.by,
+            reason=args.reason or "",
+            scope=args.scope or "",
+            expires_at=args.expires_at or "",
+        )
+    except Exception as exc:
+        raise CliError(f"could not record decision: {exc}") from exc
+    save_packet(updated, args.packet)
+    print(f"Recorded human decision: {args.kind} by {args.by}")
+    print(f"Packet status: {_get(updated, 'status', default='')}")
+    return EXIT_OK
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    raw = _read_text_file(args.packet, "packet")
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise CliError(f"packet is not valid JSON: {exc}") from exc
+    from .provenance import verify_packet
+
+    problems = verify_packet(data)
+    if args.json:
+        _print_json({"ok": not problems, "problems": problems})
+    elif problems:
+        print("Packet verification FAILED:")
+        for problem in problems:
+            print(f"- {problem}")
+    else:
+        print("Packet verification passed: schema, evidence hashes, and "
+              "history chain check out.")
+    return EXIT_OK if not problems else EXIT_REVISE
+
+
+def cmd_validate(args: argparse.Namespace) -> int:
+    packet = load_packet(args.packet)
+    data = to_plain(packet)
+    problems: list[str] = []
+    if isinstance(data, dict):
+        if not data.get("title"):
+            problems.append("missing title")
+        if not data.get("task"):
+            problems.append("missing task")
+        if data.get("builder") and data.get("builder") in (data.get("reviewers") or []):
+            problems.append("builder is also listed as a reviewer")
+    if args.json:
+        _print_json({"ok": not problems, "problems": problems})
+    elif problems:
+        print("Packet is not valid:")
+        for problem in problems:
+            print(f"- {problem}")
+    else:
+        print("Packet is valid.")
+    return EXIT_OK if not problems else EXIT_USAGE
+
+
 # ---------------------------------------------------------------------------
 # Parser / entry point
 # ---------------------------------------------------------------------------
@@ -835,6 +960,9 @@ def build_parser() -> argparse.ArgumentParser:
         ),
         epilog=_EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument(
+        "--version", action="version", version="ai-builder-reviewer-loop 0.2.0"
     )
     subparsers = parser.add_subparsers(dest="command", metavar="COMMAND")
 
@@ -878,6 +1006,20 @@ def build_parser() -> argparse.ArgumentParser:
         default=3,
         help="builder/reviewer rounds before escalating (default: 3)",
     )
+    p_init.add_argument("--constraint", action="append", metavar="TEXT",
+                        help="constraint for the builder (repeatable)")
+    p_init.add_argument("--criterion", action="append", metavar="TEXT",
+                        help="acceptance criterion (repeatable)")
+    p_init.add_argument("--scope", action="append", metavar="PATH",
+                        help="in-scope path prefix (repeatable)")
+    p_init.add_argument("--protected", action="append", metavar="PATH",
+                        help="protected path prefix; changes escalate (repeatable)")
+    p_init.add_argument("--accountable-human", metavar="NAME",
+                        help="human accountable for the final decision")
+    p_init.add_argument("--builder-actor", metavar="ID",
+                        help="builder agent/human identity")
+    p_init.add_argument("--reviewer-actor", metavar="ID",
+                        help="reviewer agent/human identity")
     p_init.add_argument(
         "--force",
         action="store_true",
@@ -947,6 +1089,18 @@ def build_parser() -> argparse.ArgumentParser:
         type=_positive_int,
         help="iteration cap (default: from packet, else 3)",
     )
+    p_evaluate.add_argument("--builder-actor", metavar="ID",
+                            help="builder agent/human identity")
+    p_evaluate.add_argument("--reviewer-actor", metavar="ID",
+                            help="reviewer agent/human identity")
+    p_evaluate.add_argument("--reviewer-verdict", action="append", metavar="PATH",
+                            help="structured reviewer verdict JSON (repeatable)")
+    p_evaluate.add_argument("--base-ref", metavar="REF", help="base commit/ref")
+    p_evaluate.add_argument("--head-ref", metavar="REF", help="head commit/ref")
+    p_evaluate.add_argument("--test-command", metavar="CMD",
+                            help="exact test command that produced the output")
+    p_evaluate.add_argument("--test-exit-code", type=int, metavar="N",
+                            help="exit code of the test command")
     p_evaluate.add_argument(
         "--json", action="store_true", help="print the evaluation as JSON"
     )
@@ -975,6 +1129,32 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_status.set_defaults(func=cmd_status)
 
+    p_decide = subparsers.add_parser(
+        "decide", help="record a human decision: approve, reject, waive, or resume"
+    )
+    p_decide.add_argument("packet", metavar="PACKET", help="task packet JSON path")
+    p_decide.add_argument("kind", choices=("approve", "reject", "waive", "resume"))
+    p_decide.add_argument("--by", required=True, metavar="NAME",
+                          help="human making the decision")
+    p_decide.add_argument("--reason", metavar="TEXT", help="why")
+    p_decide.add_argument("--scope", metavar="TEXT", help="waiver scope")
+    p_decide.add_argument("--expires-at", metavar="ISO", help="waiver expiry")
+    p_decide.set_defaults(func=cmd_decide)
+
+    p_verify = subparsers.add_parser(
+        "verify", help="verify packet schema, evidence hashes, and history chain"
+    )
+    p_verify.add_argument("packet", metavar="PACKET", help="task packet JSON path")
+    p_verify.add_argument("--json", action="store_true", help="print result as JSON")
+    p_verify.set_defaults(func=cmd_verify)
+
+    p_validate = subparsers.add_parser(
+        "validate", help="validate a task packet's required fields"
+    )
+    p_validate.add_argument("packet", metavar="PACKET", help="task packet JSON path")
+    p_validate.add_argument("--json", action="store_true", help="print result as JSON")
+    p_validate.set_defaults(func=cmd_validate)
+
     return parser
 
 
@@ -986,7 +1166,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         parser.print_help(sys.stderr)
         print(
             "\nerror: a command is required "
-            "(experts, init, prompt, evaluate, demo, or status)",
+            "(experts, init, prompt, evaluate, demo, status, decide, verify, or validate)",
             file=sys.stderr,
         )
         return EXIT_USAGE

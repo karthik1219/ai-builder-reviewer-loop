@@ -300,6 +300,7 @@ class TaskPacket:
     defaults to a fresh UUID string.
     """
 
+    schema_version: int = 2
     id: str = field(default_factory=lambda: str(uuid4()))
     title: str = ""
     task: str = ""
@@ -313,8 +314,21 @@ class TaskPacket:
     status: str = "pending"
     history: list[dict[str, Any]] = field(default_factory=list)
     escalation_reason: str = ""
+    # Schema v2 record fields (100-expert review): provenance, actors,
+    # scope, accountable human, recorded human decisions, and lossless
+    # preservation of fields written by newer versions.
+    scope_paths: list[str] = field(default_factory=list)
+    protected_paths: list[str] = field(default_factory=list)
+    accountable_human: str = ""
+    builder_actor: str = ""
+    reviewer_actor: str = ""
+    decisions: list[dict[str, Any]] = field(default_factory=list)
+    created_at: str = ""
+    updated_at: str = ""
+    extensions: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        self.schema_version = _positive_int(self.schema_version, "schema_version")
         if isinstance(self.id, int) and not isinstance(self.id, bool):
             self.id = str(self.id)
         packet_id = _require_str(self.id, "id").strip()
@@ -370,11 +384,39 @@ class TaskPacket:
         self.escalation_reason = _require_str(
             self.escalation_reason, "escalation_reason"
         )
+        self.scope_paths = _str_list(self.scope_paths, "scope_paths")
+        self.protected_paths = _str_list(self.protected_paths, "protected_paths")
+        self.accountable_human = _require_str(
+            self.accountable_human, "accountable_human"
+        )
+        self.builder_actor = _require_str(self.builder_actor, "builder_actor")
+        self.reviewer_actor = _require_str(self.reviewer_actor, "reviewer_actor")
+        self.created_at = _require_str(self.created_at, "created_at")
+        self.updated_at = _require_str(self.updated_at, "updated_at")
+        if self.decisions is None:
+            self.decisions = []
+        if not isinstance(self.decisions, (list, tuple)):
+            raise TypeError("decisions must be a list of decision dicts")
+        decisions: list[dict[str, Any]] = []
+        for index, entry in enumerate(self.decisions):
+            if not isinstance(entry, Mapping):
+                raise TypeError(f"decisions[{index}] must be a mapping")
+            entry = dict(entry)
+            _validate_json_safe(entry, f"decisions[{index}]")
+            decisions.append(copy.deepcopy(entry))
+        self.decisions = decisions
+        if self.extensions is None:
+            self.extensions = {}
+        if not isinstance(self.extensions, Mapping):
+            raise TypeError("extensions must be a mapping")
+        _validate_json_safe(dict(self.extensions), "extensions")
+        self.extensions = copy.deepcopy(dict(self.extensions))
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-safe dict. The result is a copy; mutating it
         does not change the packet."""
-        return {
+        data: dict[str, Any] = {
+            "schema_version": self.schema_version,
             "id": self.id,
             "title": self.title,
             "task": self.task,
@@ -388,23 +430,37 @@ class TaskPacket:
             "status": self.status,
             "history": copy.deepcopy(self.history),
             "escalation_reason": self.escalation_reason,
+            "scope_paths": list(self.scope_paths),
+            "protected_paths": list(self.protected_paths),
+            "accountable_human": self.accountable_human,
+            "builder_actor": self.builder_actor,
+            "reviewer_actor": self.reviewer_actor,
+            "decisions": copy.deepcopy(self.decisions),
+            "created_at": self.created_at,
+            "updated_at": self.updated_at,
         }
+        # Unknown fields from newer versions round-trip losslessly.
+        for key, value in self.extensions.items():
+            data.setdefault(key, copy.deepcopy(value))
+        return data
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "TaskPacket":
         """Build a packet from a dict, for example loaded JSON.
 
-        Missing fields fall back to the dataclass defaults and unknown
-        fields are ignored, so packets saved by a slightly older or
-        newer version still load. Present fields are validated exactly
-        as in direct construction.
+        Missing fields fall back to the dataclass defaults. Unknown
+        fields are preserved in ``extensions`` and written back by
+        ``to_dict``, so a newer packet never loses data when an older
+        tool re-saves it. Legacy packets without ``schema_version``
+        load as schema 1.
         """
         if not isinstance(data, Mapping):
             raise TypeError(
                 f"task packet data must be a mapping, got {type(data).__name__}"
             )
         kwargs: dict[str, Any] = {}
-        for name in (
+        known = (
+            "schema_version",
             "id",
             "title",
             "task",
@@ -418,7 +474,27 @@ class TaskPacket:
             "status",
             "history",
             "escalation_reason",
-        ):
+            "scope_paths",
+            "protected_paths",
+            "accountable_human",
+            "builder_actor",
+            "reviewer_actor",
+            "decisions",
+            "created_at",
+            "updated_at",
+        )
+        for name in known:
             if name in data and data[name] is not None:
                 kwargs[name] = data[name]
+        if "schema_version" not in kwargs:
+            kwargs["schema_version"] = 1
+        extensions = {
+            key: copy.deepcopy(value)
+            for key, value in data.items()
+            if key not in known and key != "extensions"
+        }
+        if isinstance(data.get("extensions"), Mapping):
+            for key, value in data["extensions"].items():
+                extensions.setdefault(key, copy.deepcopy(value))
+        kwargs["extensions"] = extensions
         return cls(**kwargs)

@@ -2,8 +2,16 @@
 
 ![ai-builder-reviewer-loop banner](docs/assets/ai-builder-reviewer-loop.svg)
 
-A builder–reviewer loop with 20 expert roles, test-integrity checks, and
-human escalation gates.
+**The master repository for the builder–reviewer approach** — the one
+place to go through if you want agents to build code that a separate
+reviewer actually checks. Start with [docs/start-here.md](docs/start-here.md).
+
+A builder–reviewer loop with 20 expert roles, test-integrity checks,
+evidence-bound provenance, guardrails, and human escalation gates.
+Reviewed by 100 expert agents for the next 15 years of agent-led
+software engineering ([docs/expert-review-100.md](docs/expert-review-100.md));
+normative contract in [SPEC.md](SPEC.md), schemas in
+[schemas/](schemas/), copyable adoption kit in [templates/](templates/).
 
 `ai-builder-reviewer-loop` is a standard-library-only Python 3.10+ command-line tool
 for running one piece of work through a simple loop: a builder does the work,
@@ -64,6 +72,21 @@ flowchart TD
     H --> C
     F -->|escalate| I[Human lead decides]
 ```
+
+## Master-repo map
+
+- [Start Here](docs/start-here.md) — 5-minute, 30-minute, and adoption-level routes (L0 method → L4 fleet)
+- [SPEC.md](SPEC.md) — normative contract; [schemas/](schemas/) — packet/evaluation/verdict JSON Schemas
+- [Master guide](docs/master-guide.md) — principles and operating model
+- [15-year roadmap](docs/roadmap-15-years.md) — 2031 / 2036 / 2041 horizons
+- [100-expert review](docs/expert-review-100.md) — how the design was stress-tested
+- [Templates](templates/) — CI gate/shadow, decision record, waiver, AGENTS.md
+
+New in v0.2: schema-v2 packets with provenance and actor identity,
+evidence hashes with hash-chained history (`verify`), guardrails that
+auto-escalate protected-path/secret/out-of-scope changes, positive
+pass evidence, closed revise loop, structured reviewer verdicts, and
+recorded human decisions (`decide`).
 
 ## Quickstart
 

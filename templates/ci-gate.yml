@@ -1,0 +1,27 @@
+# Copy to .github/workflows/builder-reviewer-gate.yml in your repo.
+# Gates every PR: exit 3 (revise) and 4 (escalate) block merge.
+name: builder-reviewer-gate
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install gate
+        run: pip install "git+https://github.com/karthik1219/ai-builder-reviewer-loop"
+      - name: Collect evidence
+        run: |
+          git diff "origin/${{ github.base_ref }}...HEAD" > change.diff
+          python -m pytest -q > tests.txt 2>&1 || true
+      - name: Evaluate
+        run: |
+          ai-builder-reviewer-loop evaluate \
+            --diff-file change.diff --test-output-file tests.txt \
+            --test-command "python -m pytest -q"
