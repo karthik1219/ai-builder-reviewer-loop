@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — Master-repo upgrade (100-expert review)
+## 0.2.0 — Master-repo upgrade
 
 - Schema-v2 task packet: provenance, actors, scope/protected paths,
   accountable human, recorded human decisions, timestamps, lossless
@@ -19,7 +19,7 @@
   `--protected`, `--accountable-human`, `--builder-actor`,
   `--reviewer-actor`. `--version` added.
 - SPEC.md, JSON Schemas, Start Here adoption levels, master guide,
-  15-year roadmap, 100-expert review summary, templates, GOVERNANCE.md.
+  roadmap, templates, GOVERNANCE.md.
 
 ## 0.1.0 — Initial release
 

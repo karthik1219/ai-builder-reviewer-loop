@@ -53,7 +53,6 @@ compliance with any regulation.
 
 - [SPEC.md](../SPEC.md) — the normative contract
 - [Master guide](master-guide.md) — principles and operating model
-- [15-year roadmap](roadmap-15-years.md) — where this goes as agents
-  take over more of software engineering
-- [100-expert review](expert-review-100.md) — how this design was tested
+- [Roadmap](roadmap.md) — where this goes as agents take over more
+  of software engineering
 - [Templates](../templates/) — copyable CI, packet, decision, waiver

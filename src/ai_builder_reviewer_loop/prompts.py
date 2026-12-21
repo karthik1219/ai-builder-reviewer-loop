@@ -259,7 +259,7 @@ def _latest_history_findings(packet: Any) -> list[str]:
     """Findings from the most recent recorded evaluation.
 
     This closes the revise loop: recorded reviewer findings must reach
-    the next builder prompt. (The 100-expert review found they did not.)
+    the next builder prompt.
     """
     history = packet.get("history") if isinstance(packet, Mapping) else getattr(packet, "history", None)
     if not isinstance(history, (list, tuple)) or not history:

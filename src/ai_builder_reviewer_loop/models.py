@@ -314,7 +314,7 @@ class TaskPacket:
     status: str = "pending"
     history: list[dict[str, Any]] = field(default_factory=list)
     escalation_reason: str = ""
-    # Schema v2 record fields (100-expert review): provenance, actors,
+    # Schema v2 record fields: provenance, actors,
     # scope, accountable human, recorded human decisions, and lossless
     # preservation of fields written by newer versions.
     scope_paths: list[str] = field(default_factory=list)
