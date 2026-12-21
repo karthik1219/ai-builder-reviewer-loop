@@ -8,7 +8,7 @@ reviewer actually checks. Start with [docs/start-here.md](docs/start-here.md).
 
 A builder–reviewer loop with expert roles, test-integrity checks,
 evidence-bound provenance, guardrails, and human escalation gates.
-normative contract in [SPEC.md](SPEC.md), schemas in
+Normative contract in [SPEC.md](SPEC.md), schemas in
 [schemas/](schemas/), copyable adoption kit in [templates/](templates/).
 
 `ai-builder-reviewer-loop` is a standard-library-only Python 3.10+ command-line tool
