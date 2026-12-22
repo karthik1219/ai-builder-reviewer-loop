@@ -251,6 +251,10 @@ _SKIP_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         r"^\s*@(?:pytest\.mark|mark)\.(skip|skipif|xfail)\b")),
     ("pytest skip/xfail call", re.compile(
         r"^\s*(?:pytest\.(skip|xfail)\s*\(|raise\s+pytest\.skip\b)")),
+    ("pytest module-level skip/xfail marker", re.compile(
+        r"^\s*pytestmark\s*=\s*(?:\[\s*)?pytest\.mark\.(skip|skipif|xfail)\b")),
+    ("pytest conditional skip/xfail call", re.compile(
+        r"^\s*if\s+[^:]+:\s*pytest\.(skip|xfail)\s*\(")),
     # unittest
     ("unittest skip marker", re.compile(
         r"^\s*@(?:unittest\.)?(skip|skipIf|skipUnless)\b")),
@@ -311,7 +315,7 @@ _TAUTOLOGY_PATTERNS: list[re.Pattern[str]] = [
 ]
 
 _BROAD_EXCEPT_PATTERNS: list[re.Pattern[str]] = [
-    re.compile(r"^\s*except\s*(?:\(\s*)?(?:Exception|BaseException)?\s*\)?\s*(?:as\s+\w+)?\s*:\s*(.*)$"),
+    re.compile(r"^\s*except\s*(?:\(\s*)?(?:Exception|BaseException|AssertionError)?\s*\)?\s*(?:as\s+\w+)?\s*:\s*(.*)$"),
     re.compile(r"\bcatch\s*\(\s*(?:final\s+)?(?:Exception|Throwable|RuntimeException)\b[^)]*\)\s*\{(.*)$"),
     re.compile(r"\bcatch\s*(?:\(\s*\w+\s*\))?\s*\{(.*)$"),  # JS/TS bare catch
     re.compile(r"^\s*catch\s*\{(.*)$"),                      # C# bare catch
@@ -557,6 +561,8 @@ _OUTPUT_RULES: list[tuple[str, str, list[re.Pattern[str]]]] = [
         re.compile(r"\bSkipped:\s*(\d+)", re.IGNORECASE),
         re.compile(r"\bTests:\s+(\d+)\s+skipped", re.IGNORECASE),
         re.compile(r"\bskipped=(\d+)"),
+        re.compile(r"\b(\d+)\s+(?:todo|ignored|filtered out)\b", re.IGNORECASE),
+        re.compile(r"\b(?:todo|ignored|filtered out|skipped)\s+(\d+)\b", re.IGNORECASE),
     ]),
     ("test-xfailed", "{n} expected-failure (xfail) test(s) in test output; "
      "an xfail hides a known failure and needs human approval.", [
@@ -574,7 +580,11 @@ _OUTPUT_LINE_RULES: list[tuple[str, str, re.Pattern[str]]] = [
      re.compile(r"^\s*ERROR\s+(?:collecting|at setup|at teardown)\b", re.MULTILINE)),
     ("no-tests-ran", "Test runner reported that no tests ran; there is no pass evidence.",
      re.compile(r"\b(?:no tests ran|collected 0 items|0 passed\b|0 tests? (?:ran|found)|"
-                r"no tests? (?:were )?found)\b", re.IGNORECASE)),
+                r"no tests? (?:were )?found|ran\s+0\s+tests?|tests run:\s*0)\b|\[no test files\]", re.IGNORECASE)),
+    ("test-skipped", "Test output reports a skipped or TODO TAP test.",
+     re.compile(r"^\s*(?:not )?ok\s+\d+.*#\s*(?:SKIP|TODO)\b", re.IGNORECASE | re.MULTILINE)),
+    ("test-xpassed", "Test runner reported an unexpected success.",
+     re.compile(r"\bunexpected successes?\s*(?:=|:)\s*[1-9]\d*|^UNEXPECTED SUCCESS:", re.IGNORECASE | re.MULTILINE)),
 ]
 
 

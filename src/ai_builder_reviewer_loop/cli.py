@@ -757,6 +757,8 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
                 "builder_actor": builder_actor,
                 "reviewer_actor": reviewer_actor,
                 "reviewer_verdicts": verdicts,
+                "require_review": bool(getattr(args, "require_review", False)),
+                "test_exit_code": getattr(args, "test_exit_code", None),
             },
         )
     except Exception as exc:
@@ -789,6 +791,16 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
             evaluation = plain
         updated = _record_evaluation(packet, evaluation, decision)
         save_packet(updated, args.packet)
+        # The lifecycle can escalate a rubric revision (for example, repeated findings).
+        # Report the actual recorded decision, not the preliminary rubric decision.
+        history = _get(updated, "history", default=[])
+        if history:
+            recorded = to_plain(history[-1])
+            if isinstance(recorded, dict):
+                evaluation = dict(recorded)
+                if evaluation.get("original_decision") and evaluation.get("escalation_reason"):
+                    evaluation["summary"] = evaluation["escalation_reason"]
+                decision, rendered = _render_evaluation(evaluation)
 
     if args.json:
         data = to_plain(evaluation)
@@ -1095,6 +1107,8 @@ def build_parser() -> argparse.ArgumentParser:
                             help="reviewer agent/human identity")
     p_evaluate.add_argument("--reviewer-verdict", action="append", metavar="PATH",
                             help="structured reviewer verdict JSON (repeatable)")
+    p_evaluate.add_argument("--require-review", action="store_true",
+                            help="require a named independent verdict bound to the evidence hashes")
     p_evaluate.add_argument("--base-ref", metavar="REF", help="base commit/ref")
     p_evaluate.add_argument("--head-ref", metavar="REF", help="head commit/ref")
     p_evaluate.add_argument("--test-command", metavar="CMD",
