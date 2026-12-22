@@ -1,6 +1,6 @@
 """Provenance: evidence binding and tamper-evident packet history.
 
-The 100-expert future review's central finding: a ``pass`` must be a
+Central design rule: a ``pass`` must be a
 checkable claim, not an assertion. This module binds every evaluation to
 the exact evidence it judged (SHA-256 of diff and test output), stamps
 who acted, and hash-chains history entries so silent edits to a packet

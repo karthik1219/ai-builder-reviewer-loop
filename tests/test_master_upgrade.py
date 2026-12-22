@@ -1,4 +1,4 @@
-"""Master-repo upgrade tests: the 100-expert consensus, enforced.
+"""Master-repo upgrade tests, enforced.
 
 Covers schema v2 provenance, guardrails, positive pass evidence,
 separation of duties, reviewer verdicts, the closed revise loop,

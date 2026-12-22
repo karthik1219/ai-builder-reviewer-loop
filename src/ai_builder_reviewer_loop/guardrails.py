@@ -1,7 +1,7 @@
 """Guardrails: deterministic risk detection over a builder's diff.
 
 Policy prose is not enforcement. These detectors run inside
-``rubric.evaluate`` so the dangerous diffs the 100-expert review probed
+``rubric.evaluate`` so dangerous diffs
 — disabling CI, weakening the gate itself, committing secrets, wandering
 out of scope — escalate to a human automatically instead of depending on
 the builder honestly passing ``--high-risk``.

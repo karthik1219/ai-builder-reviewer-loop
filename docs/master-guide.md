@@ -25,7 +25,7 @@ builder makes a failing test pass by skipping it, and the summary says
    guardrail hits escalate. The human records approve/reject/waive/
    resume with `decide`. A gate `pass` is never merge approval.
 
-## Operating rules that survive 15 years
+## Operating rules that last
 
 - Keep the gate deterministic, offline, and model-free. Models change
   every year; the contract must not.
@@ -38,5 +38,5 @@ builder makes a failing test pass by skipping it, and the summary says
 ## What this is not
 
 Not an agent runtime, orchestrator, hosted platform, auto-merger, or
-LLM judge. Those layers will be rebuilt many times over 15 years. The
+LLM judge. Those layers will be rebuilt many times. The
 durable asset is the standard + gate + reference implementation.
