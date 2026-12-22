@@ -467,7 +467,7 @@ def cmd_experts(args: argparse.Namespace) -> int:
     if args.json:
         _print_json([to_plain(e) for e in experts])
     else:
-        print(f"{len(experts)} experts:")
+        print("Expert roles:")
         for expert in experts:
             print(f"  {_expert_line(expert)}")
     return EXIT_OK
