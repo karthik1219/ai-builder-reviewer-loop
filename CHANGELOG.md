@@ -23,6 +23,6 @@
 
 ## 0.1.0 — Initial release
 
-- Builder–reviewer loop CLI with 20 expert roles, task packets,
+- Builder–reviewer loop CLI with expert roles, task packets,
   builder/reviewer prompts, deterministic test-integrity rubric,
   `demo` command, skill package, examples, CI on Python 3.10–3.13.

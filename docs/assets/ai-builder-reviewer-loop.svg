@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
   <title id="title">ai-builder-reviewer-loop: builder and reviewer loop with human escalation</title>
-  <desc id="desc">Diagram showing a human lead assigning a task to a builder. A reviewer panel of 20 expert roles checks the work and its evidence. The result is pass, revise with critique returned to the builder, or escalate to the human lead for a decision.</desc>
+  <desc id="desc">Diagram showing a human lead assigning a task to a builder. A reviewer panel of expert roles checks the work and its evidence. The result is pass, revise with critique returned to the builder, or escalate to the human lead for a decision.</desc>
 
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -46,7 +46,7 @@
   <g>
     <rect x="648" y="210" width="270" height="150" rx="16" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
     <text x="783" y="254" text-anchor="middle" class="box-title">Reviewer panel</text>
-    <text x="783" y="284" text-anchor="middle" class="box-text">20 expert roles, selected</text>
+    <text x="783" y="284" text-anchor="middle" class="box-text">expert roles, selected</text>
     <text x="783" y="308" text-anchor="middle" class="box-text">by task type. Checks the diff,</text>
     <text x="783" y="332" text-anchor="middle" class="box-text">tests, and shortcuts.</text>
   </g>

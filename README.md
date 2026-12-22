@@ -6,7 +6,7 @@
 place to go through if you want agents to build code that a separate
 reviewer actually checks. Start with [docs/start-here.md](docs/start-here.md).
 
-A builder–reviewer loop with 20 expert roles, test-integrity checks,
+A builder–reviewer loop with expert roles, test-integrity checks,
 evidence-bound provenance, guardrails, and human escalation gates.
 normative contract in [SPEC.md](SPEC.md), schemas in
 [schemas/](schemas/), copyable adoption kit in [templates/](templates/).
@@ -95,7 +95,7 @@ Install the tool in editable mode from the repository root:
 python -m pip install -e .
 ```
 
-List the 20 expert roles:
+List the expert roles:
 
 ```bash
 ai-builder-reviewer-loop experts
@@ -168,7 +168,7 @@ iteration.
 ai-builder-reviewer-loop experts
 ```
 
-This lists the registry of exactly 20 expert roles. Roles are selected by
+This lists the registry of expert roles. Roles are selected by
 task type when a packet is created, so a testing task gets testing and review
 roles rather than, for example, packaging roles.
 
@@ -254,7 +254,7 @@ ai-builder-reviewer-loop status packet.json
 Use this to see where a packet stands: its state, iteration count, latest
 findings, and escalation reason if it has one.
 
-## The 20 expert roles
+## Expert roles
 
 The registry contains exactly 20 roles. Run `ai-builder-reviewer-loop experts` for
 the authoritative list, including the identifier for each role.
@@ -425,7 +425,7 @@ ai-builder-reviewer-loop/
 │       ├── __init__.py
 │       ├── __main__.py
 │       ├── cli.py          # argparse CLI: experts, init, prompt, evaluate, status
-│       ├── experts.py      # registry of exactly 20 expert roles
+│       ├── experts.py      # registry of expert roles
 │       ├── models.py       # Finding, Evaluation, TaskPacket
 │       ├── prompts.py      # builder and reviewer prompt generation
 │       ├── integrity.py    # test-integrity and test-output checks

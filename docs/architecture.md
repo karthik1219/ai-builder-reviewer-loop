@@ -79,7 +79,7 @@ boundaries below are the integration contract between them.
 
 | Module | Responsibility | Does not do |
 | --- | --- | --- |
-| `experts.py` | Registry of exactly 20 expert roles (`Expert`, `EXPERTS`, `list_experts()`, `get_expert(id)`, `select_experts(task_type)`) | Run agents or hold task state |
+| `experts.py` | Registry of expert roles (`Expert`, `EXPERTS`, `list_experts()`, `get_expert(id)`, `select_experts(task_type)`) | Run agents or hold task state |
 | `models.py` | `Finding`, `Evaluation`, and `TaskPacket` dataclasses, with `to_dict()` / `from_dict()` for persisted state | File I/O or decision logic |
 | `prompts.py` | `builder_prompt(packet)` and `reviewer_prompt(packet, diff="", test_output="")` | Call a model; prompts are text for an external builder/reviewer |
 | `integrity.py` | `detect_test_integrity_issues(diff)` and `detect_test_output_issues(test_output)`, returning `Finding` objects | Decide pass/revise/escalate on its own |

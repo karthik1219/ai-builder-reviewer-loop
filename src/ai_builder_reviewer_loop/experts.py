@@ -1,4 +1,4 @@
-"""Registry of the 20 expert roles used by the builder/reviewer loop.
+"""Registry of the expert roles used by the builder/reviewer loop.
 
 The registry is plain data plus three lookup helpers. It does not call a
 model, touch the network, or approve any work: selection only says which

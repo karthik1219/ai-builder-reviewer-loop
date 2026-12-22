@@ -13,7 +13,7 @@ model API, merge code, publish anything, or approve its own work. State is
 local JSON, and the core tool and tests need no network access.
 
 Start with [Start Here](start-here.md), the [SPEC](../SPEC.md), the [master guide](master-guide.md), the [roadmap](roadmap.md). Then the [README](../README.md) for installation, the quickstart, the
-20 expert roles, the review rubric, and the escalation rules. This page is
+expert roles, the review rubric, and the escalation rules. This page is
 the map for everything else.
 
 ## Quickstart
@@ -86,7 +86,7 @@ state, iteration count, latest findings, and escalation reason.
 
 | Command | Purpose |
 | --- | --- |
-| `ai-builder-reviewer-loop experts` | List the registry of exactly 20 expert roles |
+| `ai-builder-reviewer-loop experts` | List the registry of expert roles |
 | `ai-builder-reviewer-loop demo` | Run the built-in skipped-test example through the reviewer gate |
 | `ai-builder-reviewer-loop init ... --output packet.json` | Create a task packet for a goal and task type |
 | `ai-builder-reviewer-loop prompt packet.json --role builder` | Generate the builder prompt from a packet |
@@ -134,7 +134,7 @@ See the [README](../README.md#review-rubric) for the full rubric and
 
 | Page | Contents |
 | --- | --- |
-| [README](../README.md) | Problem, how it works, quickstart, step-by-step usage, the 20 expert roles, rubric, escalation rules, example session, project structure |
+| [README](../README.md) | Problem, how it works, quickstart, step-by-step usage, the expert roles, rubric, escalation rules, example session, project structure |
 | [Architecture](architecture.md) | Design of the loop, packet lifecycle, and module boundaries |
 | [Data model](data-model.md) | Task packet, finding, and evaluation data model |
 | [Example session](example-session.md) | Worked example session built around the skipped-test regression case |

@@ -4,7 +4,7 @@ A short, honest demo of `ai-builder-reviewer-loop`: a builder does the work, a
 separate reviewer panel checks the evidence, and only real decisions reach
 the human lead.
 
-![Diagram: human lead assigns a task to a builder, a reviewer panel of 20 expert roles checks the work, and the result is pass, revise, or escalate.](assets/ai-builder-reviewer-loop.svg)
+![Diagram: human lead assigns a task to a builder, a reviewer panel of expert roles checks the work, and the result is pass, revise, or escalate.](assets/ai-builder-reviewer-loop.svg)
 
 ## What this tool does — and does not do
 
@@ -79,7 +79,7 @@ ai-builder-reviewer-loop experts
 ai-builder-reviewer-loop init "Fix the failing login test" --title "Fix login test" --type testing --output packet.json
 ```
 
-> "There are 20 expert roles in the registry. The ones relevant to this
+> "There are expert roles in the registry. The ones relevant to this
 > task type are selected, and the goal, constraints, and iteration cap
 > are recorded in a task packet."
 
