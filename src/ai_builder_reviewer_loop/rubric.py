@@ -23,6 +23,7 @@ its own work.
 from __future__ import annotations
 
 import inspect
+import hashlib
 import re
 from typing import Any, Iterable
 
@@ -92,6 +93,8 @@ def evaluate(
     builder_actor: str = "",
     reviewer_actor: str = "",
     reviewer_verdicts: Iterable[Any] = (),
+    require_review: bool = False,
+    test_exit_code: int | None = None,
 ) -> Evaluation:
     """Judge one builder iteration and return an ``Evaluation``.
 
@@ -132,6 +135,15 @@ def evaluate(
         (finding, "major")
         for finding in _missing_evidence_findings(missing_diff, missing_output)
     ]
+    if test_exit_code is not None:
+        if type(test_exit_code) is not int:
+            raise TypeError("test_exit_code must be an integer or None")
+        if test_exit_code != 0:
+            graded.append((Finding(
+                severity="major", code="test-command-failed",
+                message=f"The test command exited with code {test_exit_code}, even if output looks successful.",
+                evidence=f"exit code {test_exit_code}",
+            ), "major"))
     if beyond_cap:
         graded.append((_cap_breach_finding(iteration, max_iterations), "major"))
 
@@ -158,7 +170,7 @@ def evaluate(
     ]
     # Positive pass evidence: non-empty output with no recognizable
     # pass signal is not evidence tests passed.
-    if not missing_output and not _has_positive_pass_evidence(output_text):
+    if not missing_output and not _has_positive_pass_evidence(output_text, strict=require_review):
         graded.append(
             (
                 Finding(
@@ -206,14 +218,44 @@ def evaluate(
                 "blocking",
             )
         )
+    # Optional strict mode binds a named reviewer verdict to this evidence.
+    # Actor names and hashes are supplied by the caller and do not authenticate actors.
+    reviewer_verdicts = list(reviewer_verdicts or ())
+    if require_review:
+        expected_diff = hashlib.sha256(diff_text.encode("utf-8")).hexdigest()
+        expected_output = hashlib.sha256(output_text.encode("utf-8")).hexdigest()
+        valid_identity = bool(builder_actor.strip() and reviewer_actor.strip()
+                              and builder_actor.strip() != reviewer_actor.strip())
+        bound_verdict = any(
+            isinstance(v, dict)
+            and isinstance(v.get("reviewer"), str)
+            and v["reviewer"].strip() == reviewer_actor.strip()
+            and str(v.get("decision", "")).strip().lower() in ("pass", "revise", "escalate")
+            and v.get("diff_sha256") == expected_diff
+            and v.get("test_output_sha256") == expected_output
+            and _valid_reviewer_findings(v)
+            for v in reviewer_verdicts
+        )
+        if not valid_identity or not bound_verdict:
+            graded.append((Finding(
+                severity="major", code="required-review-missing",
+                message=("Strict review requires distinct named builder and reviewer actors "
+                         "and a structured reviewer verdict matching the diff and test-output hashes."),
+            ), "major"))
+
     # Structured reviewer verdicts: most severe wins; a reviewer
     # revise/escalate can never be overridden by a clean deterministic run.
     verdict_decisions: list[str] = []
     for verdict in reviewer_verdicts or ():
         if isinstance(verdict, dict):
+            if not _valid_reviewer_findings(verdict):
+                graded.append((Finding(
+                    severity="major", code="malformed-reviewer-findings",
+                    message="Reviewer findings must be an array of well-formed finding objects with recognized severity.",
+                ), "major"))
             decision_value = str(verdict.get("decision", "")).strip().lower()
             reviewer_name = str(verdict.get("reviewer", "reviewer"))
-            for item in verdict.get("findings") or []:
+            for item in (verdict.get("findings", []) if isinstance(verdict.get("findings", []), list) else []):
                 if isinstance(item, dict) and item.get("code") and item.get("message"):
                     graded.append(
                         (
@@ -280,7 +322,7 @@ def evaluate(
     elif ambiguity or high_risk:
         decision = "escalate"
         reason = "human_decision"
-    elif at_cap and (has_blocking_or_major or failing_tests):
+    elif at_cap and (has_blocking_or_major or failing_tests or "revise" in verdict_decisions):
         decision = "escalate"
         reason = "iteration_cap"
     elif has_blocking_or_major or failing_tests or "revise" in verdict_decisions:
@@ -303,6 +345,7 @@ def evaluate(
         missing_diff=missing_diff,
         missing_output=missing_output,
         beyond_cap=beyond_cap,
+        test_exit_code=test_exit_code,
     )
     return _make_evaluation(
         decision=decision,
@@ -331,8 +374,34 @@ _POSITIVE_PASS_RE = re.compile(
 )
 
 
-def _has_positive_pass_evidence(test_output: str) -> bool:
+_STRICT_PASS_RE = re.compile(
+    r"^\s*=*\s*[1-9]\d*\s+(?:passed|passing)\b"
+    r"|^\s*Tests:\s*(?:[^\n]*,\s*)?[1-9]\d* passed\b"
+    r"|^\s*test result:\s*ok\.\s*[1-9]\d* passed\b"
+    r"|^\s*(?:\[INFO\]\s*)?Tests run:\s*[1-9]\d*,\s*Failures:\s*0"
+    r"|^ok\s+\S+\s+\d+(?:\.\d+)?s\s*$"
+    r"|^\s*PASS\s+\S+",
+    re.IGNORECASE | re.MULTILINE,
+)
+_UNITTEST_PASS_RE = re.compile(r"^Ran [1-9]\d* tests? in [^\n]+\n\s*OK\s*$", re.MULTILINE)
+
+
+def _has_positive_pass_evidence(test_output: str, *, strict: bool = False) -> bool:
+    if strict:
+        return bool(_STRICT_PASS_RE.search(test_output) or _UNITTEST_PASS_RE.search(test_output))
     return bool(_POSITIVE_PASS_RE.search(test_output or ""))
+
+
+def _valid_reviewer_findings(verdict: dict) -> bool:
+    findings = verdict.get("findings", [])
+    return isinstance(findings, list) and all(
+        isinstance(item, dict)
+        and all(isinstance(item.get(key), str) and item[key].strip() for key in ("code", "message"))
+        and isinstance(item.get("severity", "major"), str)
+        and item.get("severity", "major").strip().lower() in _SEVERITY_ALIASES
+        and isinstance(item.get("evidence", ""), str)
+        for item in findings
+    )
 
 
 def _missing_evidence_findings(
@@ -509,12 +578,15 @@ def _summary(
     missing_diff: bool = False,
     missing_output: bool = False,
     beyond_cap: bool = False,
+    test_exit_code: int | None = None,
 ) -> str:
     if missing_output:
         failing_phrase = (
             "no test output was provided, so there is no evidence "
             "tests were run"
         )
+    elif test_exit_code is not None and test_exit_code != 0:
+        failing_phrase = f"the test command exited with code {test_exit_code}"
     elif failing_tests:
         failing_phrase = "the test output contains failing-test evidence"
     else:
@@ -561,6 +633,8 @@ def _summary(
             flags.append("the change was also flagged high risk")
         if flags:
             outcome += f" {' and '.join(flags).capitalize()}."
+    elif reason == "guardrail_or_reviewer_escalation":
+        outcome = f"Escalating to the human lead at {position} due to a guardrail or reviewer decision."
     elif reason == "human_decision":
         flags = []
         if ambiguity:

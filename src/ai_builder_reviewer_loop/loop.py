@@ -334,10 +334,10 @@ def record_evaluation(packet: TaskPacket, evaluation: Any) -> TaskPacket:
     if final_decision == "revise" and packet.history:
         previous_counts: dict[str, int] = {}
         for past in packet.history:
-            for f in past.get("findings") or []:
-                if isinstance(f, Mapping):
-                    fp = finding_fingerprint(f)
-                    previous_counts[fp] = previous_counts.get(fp, 0) + 1
+            fingerprints = {finding_fingerprint(f) for f in (past.get("findings") or [])
+                            if isinstance(f, Mapping)}
+            for fp in fingerprints:
+                previous_counts[fp] = previous_counts.get(fp, 0) + 1
         # Third occurrence of the same finding = no progress.
         previous = {fp for fp, count in previous_counts.items() if count >= 2}
         current_fps = {
@@ -416,6 +416,8 @@ def record_decision(
     decider = str(by or "").strip()
     if not decider:
         raise ValueError("a human decision needs a decider ('by')")
+    if kind_text == "resume" and packet.status not in ("escalated", "escalate"):
+        raise ValueError(f"only an escalated packet can resume; status is {packet.status!r}")
     decision: dict[str, Any] = {
         "kind": kind_text,
         "by": decider,
@@ -434,10 +436,6 @@ def record_decision(
     if kind_text == "reject":
         packet.status = "failed"
     elif kind_text == "resume":
-        if packet.status not in ("escalated", "escalate"):
-            raise ValueError(
-                f"only an escalated packet can resume; status is {packet.status!r}"
-            )
         packet.status = "revise"
         packet.escalation_reason = ""
         if packet.iteration >= packet.max_iterations:
