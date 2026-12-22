@@ -239,7 +239,7 @@ class CliTestCase(unittest.TestCase):
     def test_experts_plain(self):
         code, out, err = self.run_cli("experts")
         self.assertEqual(code, 0)
-        self.assertIn("3 experts:", out)
+        self.assertIn("Expert roles:", out)
         self.assertIn("testing-qa - Testing / QA: Checks test evidence.", out)
 
     def test_experts_json(self):

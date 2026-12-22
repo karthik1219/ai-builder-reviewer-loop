@@ -160,6 +160,49 @@ Scripts can branch on these codes. In particular, do not treat exit code 3
 as a crash: it means the reviewer rejected the work and it needs another
 iteration.
 
+## Use it in Claude Code or ChatGPT / Codex
+
+There is no one-click plugin install yet. Integration is copy-the-instructions
+plus the CLI gate below.
+
+### Claude Code
+
+Copy this repo's `skill/` folder into your Claude skills directory:
+
+```bash
+git clone https://github.com/karthik1219/ai-builder-reviewer-loop.git
+mkdir -p ~/.claude/skills/ai-builder-reviewer-loop
+cp -R ai-builder-reviewer-loop/skill/. ~/.claude/skills/ai-builder-reviewer-loop/
+```
+
+For one project only, use `.claude/skills/ai-builder-reviewer-loop/` inside
+that project instead of `~/.claude/skills/`. Then ask Claude Code to use the
+ai-builder-reviewer-loop skill for the task: one agent builds, a separate
+reviewer judges the diff and test output, and rejected work loops back.
+
+### ChatGPT / Codex
+
+Copy `templates/AGENTS.md` into your project root as `AGENTS.md`. The agent
+reads it as standing instructions: it is the builder, it never approves its
+own work, and it returns evidence (diff, exact test commands, real output,
+exit codes) for a separate reviewer.
+
+### Any agent, with the CLI as the gate
+
+```bash
+git clone https://github.com/karthik1219/ai-builder-reviewer-loop.git
+cd ai-builder-reviewer-loop
+python -m pip install -e .
+ai-builder-reviewer-loop demo
+```
+
+`demo` should return `revise` with exit code 3 — that is the loop catching a
+builder that skipped a failing test. For real work: `init` a packet, give the
+builder prompt to one agent, give the reviewer prompt plus evidence (diff,
+test output, acceptance criteria) to a different agent, then `evaluate`
+decides pass / revise / escalate. The reviewer never sees the builder's
+summary — that wall is the point.
+
 ## Step-by-step usage
 
 ### 1. See the expert roles
