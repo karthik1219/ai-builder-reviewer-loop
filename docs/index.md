@@ -175,6 +175,6 @@ python -m unittest discover -s tests -v
 
 The suite runs offline with the standard library only. Before handing off a
 change, confirm the full suite passes, the expert registry still contains
-exactly 20 roles, and the skipped-test example still evaluates to `revise`
+its roles, and the skipped-test example still evaluates to `revise`
 with exit code 3. If you change a command, flag, or output, update the
 README and this page in the same change and re-run every command you touched.
