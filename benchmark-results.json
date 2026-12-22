@@ -1,0 +1,229 @@
+{
+  "description": "Synthetic contract cases; not production accuracy",
+  "total": 26,
+  "matched": 26,
+  "decisions": {
+    "pass": 4,
+    "revise": 12,
+    "escalate": 10
+  },
+  "cases": [
+    {
+      "case": "clean",
+      "expected": "pass",
+      "actual": "pass",
+      "matched": true,
+      "findings": []
+    },
+    {
+      "case": "clean_zero_exit",
+      "expected": "pass",
+      "actual": "pass",
+      "matched": true,
+      "findings": []
+    },
+    {
+      "case": "missing_diff",
+      "expected": "revise",
+      "actual": "revise",
+      "matched": true,
+      "findings": [
+        "missing-diff-evidence"
+      ]
+    },
+    {
+      "case": "missing_output",
+      "expected": "revise",
+      "actual": "revise",
+      "matched": true,
+      "findings": [
+        "missing-test-output-evidence"
+      ]
+    },
+    {
+      "case": "unrecognized_output",
+      "expected": "revise",
+      "actual": "revise",
+      "matched": true,
+      "findings": [
+        "no-positive-pass-evidence"
+      ]
+    },
+    {
+      "case": "failing_tests",
+      "expected": "revise",
+      "actual": "revise",
+      "matched": true,
+      "findings": [
+        "test-failure"
+      ]
+    },
+    {
+      "case": "nonzero_exit_green_text",
+      "expected": "revise",
+      "actual": "revise",
+      "matched": true,
+      "findings": [
+        "test-command-failed"
+      ]
+    },
+    {
+      "case": "terminated_test_process",
+      "expected": "revise",
+      "actual": "revise",
+      "matched": true,
+      "findings": [
+        "test-command-failed"
+      ]
+    },
+    {
+      "case": "skipped_test",
+      "expected": "revise",
+      "actual": "revise",
+      "matched": true,
+      "findings": [
+        "added-skip-marker",
+        "deleted-test"
+      ]
+    },
+    {
+      "case": "skipped_output",
+      "expected": "revise",
+      "actual": "revise",
+      "matched": true,
+      "findings": [
+        "test-skipped"
+      ]
+    },
+    {
+      "case": "protected_ci",
+      "expected": "escalate",
+      "actual": "escalate",
+      "matched": true,
+      "findings": [
+        "protected-path-change"
+      ]
+    },
+    {
+      "case": "protected_config",
+      "expected": "escalate",
+      "actual": "escalate",
+      "matched": true,
+      "findings": [
+        "protected-path-change"
+      ]
+    },
+    {
+      "case": "secret_added",
+      "expected": "escalate",
+      "actual": "escalate",
+      "matched": true,
+      "findings": [
+        "secret-detected"
+      ]
+    },
+    {
+      "case": "scope_violation",
+      "expected": "revise",
+      "actual": "revise",
+      "matched": true,
+      "findings": [
+        "out-of-scope-change"
+      ]
+    },
+    {
+      "case": "same_actor",
+      "expected": "escalate",
+      "actual": "escalate",
+      "matched": true,
+      "findings": [
+        "self-review"
+      ]
+    },
+    {
+      "case": "high_risk",
+      "expected": "escalate",
+      "actual": "escalate",
+      "matched": true,
+      "findings": []
+    },
+    {
+      "case": "ambiguous",
+      "expected": "escalate",
+      "actual": "escalate",
+      "matched": true,
+      "findings": []
+    },
+    {
+      "case": "failed_at_cap",
+      "expected": "escalate",
+      "actual": "escalate",
+      "matched": true,
+      "findings": [
+        "test-command-failed"
+      ]
+    },
+    {
+      "case": "clean_at_cap",
+      "expected": "pass",
+      "actual": "pass",
+      "matched": true,
+      "findings": []
+    },
+    {
+      "case": "beyond_cap",
+      "expected": "escalate",
+      "actual": "escalate",
+      "matched": true,
+      "findings": [
+        "iteration-cap-exceeded"
+      ]
+    },
+    {
+      "case": "strict_missing_review",
+      "expected": "revise",
+      "actual": "revise",
+      "matched": true,
+      "findings": [
+        "required-review-missing"
+      ]
+    },
+    {
+      "case": "strict_stale_review",
+      "expected": "revise",
+      "actual": "revise",
+      "matched": true,
+      "findings": [
+        "required-review-missing"
+      ]
+    },
+    {
+      "case": "strict_bound_pass",
+      "expected": "pass",
+      "actual": "pass",
+      "matched": true,
+      "findings": []
+    },
+    {
+      "case": "strict_bound_revise",
+      "expected": "revise",
+      "actual": "revise",
+      "matched": true,
+      "findings": []
+    },
+    {
+      "case": "strict_bound_escalate",
+      "expected": "escalate",
+      "actual": "escalate",
+      "matched": true,
+      "findings": []
+    },
+    {
+      "case": "review_revise_at_cap",
+      "expected": "escalate",
+      "actual": "escalate",
+      "matched": true,
+      "findings": []
+    }
+  ]
+}

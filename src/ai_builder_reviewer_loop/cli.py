@@ -757,6 +757,8 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
                 "builder_actor": builder_actor,
                 "reviewer_actor": reviewer_actor,
                 "reviewer_verdicts": verdicts,
+                "require_review": bool(getattr(args, "require_review", False)),
+                "test_exit_code": getattr(args, "test_exit_code", None),
             },
         )
     except Exception as exc:
@@ -1095,6 +1097,8 @@ def build_parser() -> argparse.ArgumentParser:
                             help="reviewer agent/human identity")
     p_evaluate.add_argument("--reviewer-verdict", action="append", metavar="PATH",
                             help="structured reviewer verdict JSON (repeatable)")
+    p_evaluate.add_argument("--require-review", action="store_true",
+                            help="require a named independent verdict bound to the evidence hashes")
     p_evaluate.add_argument("--base-ref", metavar="REF", help="base commit/ref")
     p_evaluate.add_argument("--head-ref", metavar="REF", help="head commit/ref")
     p_evaluate.add_argument("--test-command", metavar="CMD",
