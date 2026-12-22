@@ -58,7 +58,7 @@ lose data in older tools.
 See `schemas/reviewer-verdict.schema.json`. A verdict is
 `pass`/`revise`/`escalate` with optional findings. Composition is
 most-severe-wins: a reviewer `revise` or `escalate` can never be
-overridden by a clean deterministic run. Unparseable verdicts never pass.
+overridden by a clean deterministic run. Unparseable verdicts, including empty decisions, never pass.
 
 ## Finding codes (registry)
 

@@ -237,7 +237,7 @@ def evaluate(
             reviewer_name = "reviewer"
         if decision_value in ("pass", "revise", "escalate"):
             verdict_decisions.append(decision_value)
-        elif decision_value:
+        else:
             graded.append(
                 (
                     Finding(
