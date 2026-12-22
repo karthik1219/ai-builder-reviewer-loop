@@ -68,15 +68,21 @@ code 3 is the loop working, not a crash.
 
 ```mermaid
 flowchart TD
-    A[Human lead creates task packet] --> B[Builder prompt]
-    B --> C[Builder does the work]
-    C --> D[Collect diff and test output]
-    D --> E[Reviewer prompt and evaluation]
-    E --> F{Decision}
-    F -->|pass| G[Human lead makes final call]
-    F -->|revise| H[Findings returned to builder]
-    H --> C
-    F -->|escalate| I[Human lead decides]
+    A["Human defines task packet"] --> B["Builder produces diff and test output"]
+    B --> C["Independent reviewers assess evidence"]
+    C --> D["Deterministic gate evaluates rules and verdicts"]
+    D --> E{"Decision"}
+    E -->|pass| F["Human reviews evidence"]
+    E -->|revise| G["Return findings within iteration limit"]
+    G --> B
+    E -->|escalate| H["Human decides how to proceed"]
+    classDef human fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef gate fill:#e0e7ff,stroke:#4f46e5,color:#1e1b4b
+    classDef revise fill:#fef3c7,stroke:#b45309,color:#78350f
+    classDef stop fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d
+    class A,F,H human
+    class D,E gate
+    class G revise
 ```
 
 Use `ai-builder-reviewer-loop status packet.json` at any point to see a packet's
