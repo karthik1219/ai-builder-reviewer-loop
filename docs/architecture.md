@@ -11,27 +11,23 @@ call a model, merge changes, or publish anything.
 
 ## The loop
 
-```text
-Human lead
-    |  goal, constraints, iteration cap
-    v
-Task packet ----> Builder prompt ----> Builder (external agent or person)
-    ^                                        |
-    |                                        | diff + test output
-    |                                        v
-    |                              Reviewer panel
-    |                              - expert prompts
-    |                              - rubric evaluation
-    |                              - test-integrity checks
-    |                                        |
-    |                    +-------------------+-------------------+
-    |                    |                   |                   |
-    |                  pass               revise             escalate
-    |                    |                   |                   |
-    |                    v                   v                   v
-    +-- fix prompt with findings     ready for human     human decision
-        (next iteration,             approval            required
-         if under the cap)
+```mermaid
+flowchart TD
+    A["Human defines task packet"] --> B["Builder produces diff and test output"]
+    B --> C["Independent reviewers assess evidence"]
+    C --> D["Deterministic gate evaluates rules and verdicts"]
+    D --> E{"Decision"}
+    E -->|pass| F["Human reviews evidence"]
+    E -->|revise| G["Return findings within iteration limit"]
+    G --> B
+    E -->|escalate| H["Human decides how to proceed"]
+    classDef human fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef gate fill:#e0e7ff,stroke:#4f46e5,color:#1e1b4b
+    classDef revise fill:#fef3c7,stroke:#b45309,color:#78350f
+    classDef stop fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d
+    class A,F,H human
+    class D,E gate
+    class G revise
 ```
 
 One pass through the loop works like this:

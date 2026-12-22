@@ -1,76 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
-  <title id="title">ai-builder-reviewer-loop: builder and reviewer loop with human escalation</title>
-  <desc id="desc">Diagram showing a human lead assigning a task to a builder. A reviewer panel of expert roles checks the work and its evidence. The result is pass, revise with critique returned to the builder, or escalate to the human lead for a decision.</desc>
-
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660" role="img" aria-labelledby="title desc">
+  <title id="title">Builder–reviewer evidence loop</title>
+  <desc id="desc">A human defines a task packet. A builder produces a diff and test output. Independent reviewers and a deterministic gate assess the evidence. Pass and escalation go to a human, while revision returns findings to the builder within the iteration limit.</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
-    </marker>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101b35"/><stop offset="1" stop-color="#071322"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#8db4e0" stroke-opacity=".09"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8fb9e5"/></marker>
+    <marker id="return" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f6bf68"/></marker>
     <style>
-      .title { font: 700 46px system-ui, sans-serif; fill: #0f172a; }
-      .subtitle { font: 400 22px system-ui, sans-serif; fill: #475569; }
-      .box-title { font: 700 26px system-ui, sans-serif; fill: #0f172a; }
-      .box-text { font: 400 17px system-ui, sans-serif; fill: #475569; }
-      .outcome { font: 700 22px system-ui, sans-serif; fill: #0f172a; }
-      .outcome-text { font: 400 15px system-ui, sans-serif; fill: #475569; }
-      .label { font: 400 16px system-ui, sans-serif; fill: #475569; }
-      .footer { font: 400 18px system-ui, sans-serif; fill: #334155; }
+      text {font-family:system-ui,-apple-system,sans-serif}
+      .heading {font-size:40px;font-weight:700;fill:#f0f6ff}
+      .sub {font-size:20px;fill:#adbed5}
+      .tag {font-size:13px;font-weight:700;letter-spacing:2px;fill:#7eddd5}
+      .name {font-size:23px;font-weight:700;fill:#f0f6ff}
+      .detail {font-size:17px;fill:#bdcee2}
+      .line {fill:none;stroke:#8fb9e5;stroke-width:2.5;marker-end:url(#arrow)}
     </style>
   </defs>
-
-  <rect width="1280" height="640" fill="#f8fafc"/>
-  <rect x="0" y="0" width="1280" height="8" fill="#2563eb"/>
-
-  <text x="64" y="86" class="title">ai-builder-reviewer-loop</text>
-  <text x="64" y="124" class="subtitle">One builder. A separate reviewer panel. A human decides what matters.</text>
-
-  <!-- Main flow -->
+  <rect width="1280" height="660" rx="20" fill="url(#bg)"/>
+  <rect width="1280" height="660" rx="20" fill="url(#grid)"/>
+  <text x="52" y="47" class="tag">AGENT WORKFLOWS / EVIDENCE &amp; REVIEW</text>
+  <text x="52" y="96" class="heading">Builder–reviewer loop</text>
+  <text x="52" y="128" class="sub">Independent review · bounded iterations · human accountability</text>
   <g>
-    <rect x="64" y="210" width="220" height="150" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-    <text x="174" y="262" text-anchor="middle" class="box-title">Human lead</text>
-    <text x="174" y="296" text-anchor="middle" class="box-text">Sets the task</text>
-    <text x="174" y="320" text-anchor="middle" class="box-text">and constraints</text>
+    <rect x="52" y="176" width="245" height="136" rx="16" fill="#192c45" stroke="#7996b8"/>
+    <text x="72" y="204" class="tag">01 / DEFINE</text>
+    <text x="72" y="237" class="name">Task packet</text>
+    <text x="72" y="265" class="detail">Goal, scope, criteria</text>
+    <text x="72" y="289" class="detail">Actors and limits</text>
   </g>
-
-  <line x1="284" y1="285" x2="348" y2="285" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
-
+  <path d="M297 244H345" class="line"/>
   <g>
-    <rect x="356" y="210" width="220" height="150" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
-    <text x="466" y="262" text-anchor="middle" class="box-title">Builder</text>
-    <text x="466" y="296" text-anchor="middle" class="box-text">Writes the change</text>
-    <text x="466" y="320" text-anchor="middle" class="box-text">and shows evidence</text>
+    <rect x="351" y="176" width="245" height="136" rx="16" fill="#183151" stroke="#60a5fa"/>
+    <text x="371" y="204" class="tag">02 / BUILD</text>
+    <text x="371" y="237" class="name">Builder</text>
+    <text x="371" y="265" class="detail">Change the code</text>
+    <text x="371" y="289" class="detail">Capture diff and tests</text>
   </g>
-
-  <line x1="576" y1="285" x2="640" y2="285" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
-
+  <path d="M596 244H644" class="line"/>
   <g>
-    <rect x="648" y="210" width="270" height="150" rx="16" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
-    <text x="783" y="254" text-anchor="middle" class="box-title">Reviewer panel</text>
-    <text x="783" y="284" text-anchor="middle" class="box-text">expert roles, selected</text>
-    <text x="783" y="308" text-anchor="middle" class="box-text">by task type. Checks the diff,</text>
-    <text x="783" y="332" text-anchor="middle" class="box-text">tests, and shortcuts.</text>
+    <rect x="650" y="176" width="266" height="136" rx="16" fill="#123a40" stroke="#45c7bb"/>
+    <text x="670" y="204" class="tag">03 / REVIEW</text>
+    <text x="670" y="237" class="name">Independent review</text>
+    <text x="670" y="265" class="detail">Check evidence and</text>
+    <text x="670" y="289" class="detail">record verdicts</text>
   </g>
-
-  <line x1="918" y1="285" x2="982" y2="285" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
-
-  <!-- Outcomes -->
+  <path d="M916 244H964" class="line"/>
   <g>
-    <rect x="990" y="168" width="226" height="72" rx="14" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
-    <text x="1014" y="198" class="outcome">Pass</text>
-    <text x="1014" y="222" class="outcome-text">Ready for human approval</text>
-
-    <rect x="990" y="256" width="226" height="72" rx="14" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
-    <text x="1014" y="286" class="outcome">Revise</text>
-    <text x="1014" y="310" class="outcome-text">Critique goes back to fix</text>
-
-    <rect x="990" y="344" width="226" height="72" rx="14" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
-    <text x="1014" y="374" class="outcome">Escalate</text>
-    <text x="1014" y="398" class="outcome-text">A human decision is needed</text>
+    <rect x="970" y="176" width="258" height="136" rx="16" fill="#20304d" stroke="#9ca9f5"/>
+    <text x="990" y="204" class="tag">04 / EVALUATE</text>
+    <text x="990" y="237" class="name">Deterministic gate</text>
+    <text x="990" y="265" class="detail">Apply rules and</text>
+    <text x="990" y="289" class="detail">record evidence hashes</text>
   </g>
-
-  <!-- Revise loop back to the builder -->
-  <path d="M 1103 416 L 1103 488 L 466 488 L 466 368" fill="none" stroke="#b45309" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arrow)"/>
-  <text x="784" y="518" text-anchor="middle" class="label">Rejected work returns with critique — it does not get rubber-stamped.</text>
-
-  <text x="64" y="588" class="footer">The tool prepares evidence. It does not merge, publish, or approve its own work.</text>
+  <path d="M1099 312V350H245V388" class="line"/>
+  <path d="M640 350V388" class="line"/>
+  <path d="M1035 350V388" class="line"/>
+  <g>
+    <rect x="72" y="394" width="346" height="108" rx="16" fill="#13372d" stroke="#57c990"/>
+    <text x="92" y="428" class="name">Pass</text>
+    <text x="92" y="458" class="detail">Evidence ready for human review</text>
+    <text x="92" y="481" class="detail">Human makes final decision</text>
+  </g>
+  <g>
+    <rect x="467" y="394" width="346" height="108" rx="16" fill="#3b2c1b" stroke="#e8ad53"/>
+    <text x="487" y="428" class="name">Revise</text>
+    <text x="487" y="458" class="detail">Return findings to the builder</text>
+    <text x="487" y="481" class="detail">Repeat within the task limit</text>
+  </g>
+  <g>
+    <rect x="862" y="394" width="346" height="108" rx="16" fill="#3b232d" stroke="#f08a98"/>
+    <text x="882" y="428" class="name">Escalate</text>
+    <text x="882" y="458" class="detail">Stop for a human decision</text>
+    <text x="882" y="481" class="detail">Record the reason</text>
+  </g>
+  <path d="M640 502V554H324V330H474V313" fill="none" stroke="#f6bf68" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#return)"/>
+  <text x="52" y="621" class="sub">The gate records evidence. A pass never authorizes a merge.</text>
 </svg>
