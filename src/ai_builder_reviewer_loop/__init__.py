@@ -8,7 +8,7 @@ implement the frozen contracts in ``BUILD_PLAN.md``.
 from importlib import import_module
 from typing import Any
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 # Public export name -> submodule that defines it. Keep this limited to the
 # frozen contracts; submodule-internal helpers are not re-exported here.

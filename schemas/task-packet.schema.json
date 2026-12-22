@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/karthik1219/ai-builder-reviewer-loop/schemas/task-packet.schema.json",
+  "title": "Builder-Reviewer Task Packet (schema v2)",
+  "type": "object",
+  "required": ["schema_version", "id", "title", "task", "status", "iteration", "max_iterations", "history"],
+  "properties": {
+    "schema_version": {"type": "integer", "minimum": 1},
+    "id": {"type": "string", "minLength": 1},
+    "title": {"type": "string"},
+    "task": {"type": "string"},
+    "task_type": {"type": "string"},
+    "builder": {"type": "string"},
+    "reviewers": {"type": "array", "items": {"type": "string"}},
+    "constraints": {"type": "array", "items": {"type": "string"}},
+    "acceptance_criteria": {"type": "array", "items": {"type": "string"}},
+    "scope_paths": {"type": "array", "items": {"type": "string"}},
+    "protected_paths": {"type": "array", "items": {"type": "string"}},
+    "accountable_human": {"type": "string"},
+    "builder_actor": {"type": "string"},
+    "reviewer_actor": {"type": "string"},
+    "max_iterations": {"type": "integer", "minimum": 1},
+    "iteration": {"type": "integer", "minimum": 1},
+    "status": {"type": "string"},
+    "history": {"type": "array", "items": {"$ref": "evaluation.schema.json"}},
+    "decisions": {"type": "array", "items": {"type": "object"}},
+    "escalation_reason": {"type": "string"},
+    "created_at": {"type": "string"},
+    "updated_at": {"type": "string"}
+  },
+  "additionalProperties": true
+}

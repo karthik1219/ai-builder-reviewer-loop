@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Builder-Reviewer Evaluation",
+  "type": "object",
+  "required": ["decision", "score", "findings", "iteration", "max_iterations"],
+  "properties": {
+    "decision": {"enum": ["pass", "revise", "escalate"]},
+    "original_decision": {"enum": ["pass", "revise", "escalate"]},
+    "score": {"type": "number", "minimum": 0, "maximum": 100},
+    "summary": {"type": "string"},
+    "iteration": {"type": "integer", "minimum": 1},
+    "max_iterations": {"type": "integer", "minimum": 1},
+    "evaluated_at": {"type": "string"},
+    "rubric_version": {"type": "string"},
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "diff_sha256": {"type": "string"},
+        "test_output_sha256": {"type": "string"},
+        "builder_actor": {"type": "string"},
+        "reviewer_actor": {"type": "string"},
+        "base_ref": {"type": "string"},
+        "head_ref": {"type": "string"},
+        "test_command": {"type": "string"},
+        "test_exit_code": {"type": "integer"}
+      },
+      "additionalProperties": true
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "code", "message"],
+        "properties": {
+          "severity": {"type": "string"},
+          "code": {"type": "string"},
+          "message": {"type": "string"},
+          "evidence": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "prev_hash": {"type": "string"},
+    "entry_hash": {"type": "string"}
+  },
+  "additionalProperties": true
+}

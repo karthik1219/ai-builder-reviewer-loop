@@ -1,0 +1,23 @@
+# Shadow mode: run the gate, report, never block. Use while adopting.
+name: builder-reviewer-shadow
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  shadow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "git+https://github.com/karthik1219/ai-builder-reviewer-loop"
+      - name: Shadow evaluate (non-blocking)
+        continue-on-error: true
+        run: |
+          git diff "origin/${{ github.base_ref }}...HEAD" > change.diff
+          python -m pytest -q > tests.txt 2>&1 || true
+          ai-builder-reviewer-loop evaluate \
+            --diff-file change.diff --test-output-file tests.txt

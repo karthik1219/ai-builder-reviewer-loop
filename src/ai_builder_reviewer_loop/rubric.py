@@ -26,6 +26,7 @@ import inspect
 import re
 from typing import Any, Iterable
 
+from .guardrails import GUARDRAIL_ESCALATE_CODES, detect_guardrail_issues
 from .integrity import detect_test_integrity_issues, detect_test_output_issues
 from .models import Evaluation, Finding
 
@@ -86,6 +87,11 @@ def evaluate(
     max_iterations: int = 3,
     ambiguity: bool = False,
     high_risk: bool = False,
+    scope_paths: Iterable[str] = (),
+    protected_paths: Iterable[str] = (),
+    builder_actor: str = "",
+    reviewer_actor: str = "",
+    reviewer_verdicts: Iterable[Any] = (),
 ) -> Evaluation:
     """Judge one builder iteration and return an ``Evaluation``.
 
@@ -140,6 +146,112 @@ def evaluate(
         (finding, _normalized_severity(finding))
         for finding in _as_finding_list(detect_test_output_issues(output_text))
     ]
+    # Guardrails: protected paths, secrets, out-of-scope edits. Risk is
+    # derived from the diff, not self-declared by the builder.
+    graded += [
+        (finding, _normalized_severity(finding, minimum="major"))
+        for finding in detect_guardrail_issues(
+            diff_text,
+            scope_paths=tuple(scope_paths or ()),
+            protected_paths=tuple(protected_paths or ()),
+        )
+    ]
+    # Positive pass evidence: non-empty output with no recognizable
+    # pass signal is not evidence tests passed.
+    if not missing_output and not _has_positive_pass_evidence(output_text):
+        graded.append(
+            (
+                Finding(
+                    severity="major",
+                    code="no-positive-pass-evidence",
+                    message=(
+                        "Test output contains no recognizable pass signal "
+                        "(passed/OK/BUILD SUCCESS/test result: ok). "
+                        "Unverifiable output cannot pass."
+                    ),
+                    evidence="no pass pattern matched",
+                ),
+                "major",
+            )
+        )
+    deselected = re.search(r"\b([1-9]\d*)\s+deselected\b", output_text, re.I)
+    if deselected:
+        graded.append(
+            (
+                Finding(
+                    severity="major",
+                    code="test-deselected",
+                    message=(
+                        f"{deselected.group(1)} test(s) deselected in test "
+                        "output; deselection hides tests from the run."
+                    ),
+                    evidence=deselected.group(0),
+                ),
+                "major",
+            )
+        )
+    # Separation of duties: the same actor cannot build and review.
+    if builder_actor and reviewer_actor and builder_actor == reviewer_actor:
+        graded.append(
+            (
+                Finding(
+                    severity="critical",
+                    code="self-review",
+                    message=(
+                        f"Builder and reviewer are the same actor "
+                        f"({builder_actor!r}); independent review is required."
+                    ),
+                    evidence=str(builder_actor),
+                ),
+                "blocking",
+            )
+        )
+    # Structured reviewer verdicts: most severe wins; a reviewer
+    # revise/escalate can never be overridden by a clean deterministic run.
+    verdict_decisions: list[str] = []
+    for verdict in reviewer_verdicts or ():
+        if isinstance(verdict, dict):
+            decision_value = str(verdict.get("decision", "")).strip().lower()
+            reviewer_name = str(verdict.get("reviewer", "reviewer"))
+            for item in verdict.get("findings") or []:
+                if isinstance(item, dict) and item.get("code") and item.get("message"):
+                    graded.append(
+                        (
+                            Finding(
+                                severity=str(item.get("severity", "major")),
+                                code=str(item["code"]),
+                                message=str(item["message"]),
+                                evidence=str(item.get("evidence", "")),
+                            ),
+                            _normalized_severity(
+                                Finding(
+                                    severity=str(item.get("severity", "major")),
+                                    code=str(item["code"]),
+                                    message=str(item["message"]),
+                                )
+                            ),
+                        )
+                    )
+        else:
+            decision_value = str(verdict).strip().lower()
+            reviewer_name = "reviewer"
+        if decision_value in ("pass", "revise", "escalate"):
+            verdict_decisions.append(decision_value)
+        elif decision_value:
+            graded.append(
+                (
+                    Finding(
+                        severity="major",
+                        code="unparseable-reviewer-verdict",
+                        message=(
+                            f"Reviewer verdict from {reviewer_name!r} is not "
+                            "pass/revise/escalate; unparseable verdicts never pass."
+                        ),
+                        evidence=decision_value[:80],
+                    ),
+                    "major",
+                )
+            )
     graded = _dedupe(graded)
     findings = [finding for finding, _ in graded]
 
@@ -155,16 +267,23 @@ def evaluate(
     # skill/rubric.md for the same rules in prose. Beyond the cap always
     # escalates, even for clean work; exactly at the cap, clean work may
     # still pass and only unresolved findings/failures escalate.
+    guardrail_escalate = any(
+        str(getattr(finding, "code", "")) in GUARDRAIL_ESCALATE_CODES
+        for finding, _ in graded
+    )
     if beyond_cap:
         decision = "escalate"
         reason = "iteration_cap_exceeded"
+    elif guardrail_escalate or "escalate" in verdict_decisions:
+        decision = "escalate"
+        reason = "guardrail_or_reviewer_escalation"
     elif ambiguity or high_risk:
         decision = "escalate"
         reason = "human_decision"
     elif at_cap and (has_blocking_or_major or failing_tests):
         decision = "escalate"
         reason = "iteration_cap"
-    elif has_blocking_or_major or failing_tests:
+    elif has_blocking_or_major or failing_tests or "revise" in verdict_decisions:
         decision = "revise"
         reason = "findings_or_failing_tests"
     else:
@@ -197,6 +316,23 @@ def evaluate(
         failing_tests=failing_tests,
         reason=reason,
     )
+
+
+_POSITIVE_PASS_RE = re.compile(
+    r"\b[1-9]\d*\s+passed\b"
+    r"|\bOK\b"
+    r"|BUILD (?:SUCCESS|SUCCESSFUL)"
+    r"|test result:\s*ok"
+    r"|Tests run:\s*[1-9]\d*,\s*Failures:\s*0"
+    r"|\ball tests passed\b"
+    r"|^PASS\b"
+    r"|\b[1-9]\d*\s+passing\b",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def _has_positive_pass_evidence(test_output: str) -> bool:
+    return bool(_POSITIVE_PASS_RE.search(test_output or ""))
 
 
 def _missing_evidence_findings(

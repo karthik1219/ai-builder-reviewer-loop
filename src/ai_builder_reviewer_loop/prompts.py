@@ -255,6 +255,34 @@ Blockers:
 """
 
 
+def _latest_history_findings(packet: Any) -> list[str]:
+    """Findings from the most recent recorded evaluation.
+
+    This closes the revise loop: recorded reviewer findings must reach
+    the next builder prompt. (The 100-expert review found they did not.)
+    """
+    history = packet.get("history") if isinstance(packet, Mapping) else getattr(packet, "history", None)
+    if not isinstance(history, (list, tuple)) or not history:
+        return []
+    latest = history[-1]
+    raw = latest.get("findings") if isinstance(latest, Mapping) else getattr(latest, "findings", None)
+    lines: list[str] = []
+    for item in raw or []:
+        if isinstance(item, Mapping):
+            code = item.get("code", "finding")
+            message = item.get("message", "")
+            evidence = item.get("evidence", "")
+            text = f"[{code}] {message}".strip()
+            if evidence:
+                text += f" (evidence: {evidence})"
+            lines.append(text)
+        elif hasattr(item, "code"):
+            lines.append(f"[{item.code}] {item.message}")
+        elif str(item).strip():
+            lines.append(str(item))
+    return lines
+
+
 def builder_prompt(packet: Any) -> str:
     """Return the prompt for the builder agent working on ``packet``.
 
@@ -274,7 +302,7 @@ def builder_prompt(packet: Any) -> str:
     lines += _criteria_block(packet)
     lines += _iteration_block(packet)
 
-    findings = _as_list(_get(packet, "findings"))
+    findings = _as_list(_get(packet, "findings")) or _latest_history_findings(packet)
     if findings:
         lines += [
             "## Reviewer findings to address",

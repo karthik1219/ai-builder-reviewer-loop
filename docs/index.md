@@ -12,7 +12,7 @@ The tool prepares task packets, prompts, and evaluations. It does not call a
 model API, merge code, publish anything, or approve its own work. State is
 local JSON, and the core tool and tests need no network access.
 
-Start with the [README](../README.md) for installation, the quickstart, the
+Start with [Start Here](start-here.md), the [SPEC](../SPEC.md), the [master guide](master-guide.md), the [15-year roadmap](roadmap-15-years.md), and the [100-expert review](expert-review-100.md). Then the [README](../README.md) for installation, the quickstart, the
 20 expert roles, the review rubric, and the escalation rules. This page is
 the map for everything else.
 
