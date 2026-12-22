@@ -24,6 +24,7 @@ from the repository root:
 ```bash
 python -m pip install -e .
 ai-builder-reviewer-loop experts
+ai-builder-reviewer-loop demo
 ai-builder-reviewer-loop init "Fix the failing login test" --title "Fix login test" --type testing --output packet.json
 ai-builder-reviewer-loop prompt packet.json --role builder
 ai-builder-reviewer-loop prompt packet.json --role reviewer --diff-file examples/skipped-test.diff --test-output-file examples/failing-test-output.txt
@@ -86,6 +87,7 @@ state, iteration count, latest findings, and escalation reason.
 | Command | Purpose |
 | --- | --- |
 | `ai-builder-reviewer-loop experts` | List the registry of exactly 20 expert roles |
+| `ai-builder-reviewer-loop demo` | Run the built-in skipped-test example through the reviewer gate |
 | `ai-builder-reviewer-loop init ... --output packet.json` | Create a task packet for a goal and task type |
 | `ai-builder-reviewer-loop prompt packet.json --role builder` | Generate the builder prompt from a packet |
 | `ai-builder-reviewer-loop prompt packet.json --role reviewer --diff-file <diff> --test-output-file <output>` | Generate the reviewer prompt from a packet and evidence |
